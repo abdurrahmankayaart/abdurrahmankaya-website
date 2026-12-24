@@ -14,6 +14,15 @@ RewriteEngine On
 # Blog post temiz URL: /blog/slug → /post.php?slug=slug
 RewriteRule ^blog/([a-z0-9-]+)/?$ /post.php?slug=$1 [L,QSA]
 
+# Yalnızca include edilen dosyalar
+RewriteRule ^(services|contact_form)\.php$ - [R=404,L]
+
+# Hizmet sayfaları
+RewriteRule ^hizmetler/([a-z0-9-]+)/?$ /hizmet.php?slug=$1 [L]
+
+# Yasal sayfalar
+RewriteRule ^(kvkk|cerez-politikasi)/?$ /legal.php?page=$1 [L]
+
 # Uploads koruması
 RewriteRule ^uploads/.*\.(php|phtml|php3)$ - [F,L]
 

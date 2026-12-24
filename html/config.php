@@ -61,12 +61,114 @@ function read_time(string $content): int {
     return max(1, (int)ceil($words / 200));
 }
 
-function ga_snippet(): string {
-    $id = get_setting('ga_id', '');
-    if (!$id || !preg_match('/^G-[A-Z0-9]+$/', $id)) return '';
-    $id = htmlspecialchars($id, ENT_QUOTES, 'UTF-8');
-    return "<script async src=\"https://www.googletagmanager.com/gtag/js?id=$id\"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','$id');</script>";
+// Admin'de henüz kayıt yoksa kullanılır; admin'de alan boş kaydedilirse Pixel kapanır.
+const META_PIXEL_DEFAULT = '2233925340565354';
+
+// GA4 ve Meta Pixel kimliklerini js/tracking.js'e verir. Etiketler ancak ziyaretçi onayından sonra yüklenir.
+function tracking_head(): string {
+    $ga    = get_setting('ga_id', '');
+    $pixel = get_setting('meta_pixel_id', META_PIXEL_DEFAULT);
+    $ids   = [
+        'ga'    => preg_match('/^G-[A-Z0-9]+$/D', $ga) ? $ga : '',
+        'pixel' => preg_match('/^\d{5,20}$/D', $pixel) ? $pixel : '',
+    ];
+    return '<script>window.AK_TRACKING=' . json_encode($ids) . ';</script>' . "\n"
+         . '  <script defer src="/js/tracking.js?v=2"></script>' . "\n";
+}
+
+const HERO_PROMISE_DEFAULT = 'E-ticaret ve hizmet işletmeleri için: reklam bütçenizin nereye gittiğini ve ne kazandırdığını her ay net görün.';
+const LEAD_SECTORS = [
+    'e-ticaret' => 'E-ticaret', 'guzellik' => 'Güzellik & estetik', 'egitim' => 'Eğitim', 'gayrimenkul' => 'Gayrimenkul',
+    'restoran' => 'Restoran & kafe', 'hizmet' => 'Hizmet sektörü', 'diger' => 'Diğer',
+];
+const LEAD_BUDGETS = [
+    '0-5' => '5.000 ₺ altı', '5-15' => '5.000–15.000 ₺', '15-50' => '15.000–50.000 ₺', '50+' => '50.000 ₺ üzeri', 'bilmiyorum' => 'Henüz bilmiyorum',
+];
+
+// settings tablosunda JSON olarak tutulan liste (vakalar, yorumlar)
+function json_setting(string $key): array {
+    $v = json_decode(get_setting($key, '[]'), true);
+    return is_array($v) ? $v : [];
+}
+
+function whatsapp_url(array $cfg, string $text): string {
+    $no = preg_replace('/\D/', '', $cfg['whatsapp'] ?? '');
+    return $no ? "https://wa.me/$no?text=" . rawurlencode("Merhaba, $text") : '';
+}
+
+function whatsapp_float(array $cfg): string {
+    $url = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiyorum.');
+    return $url ? '<a href="' . e($url) . '" class="wa-float" data-location="float" target="_blank" rel="noopener">💬 WhatsApp</a>' : '';
+}
+
+function legal_links(): string {
+    return '<div class="legal-links">'
+         . '<a href="/kvkk">KVKK Aydınlatma Metni</a>'
+         . '<a href="/cerez-politikasi">Çerez Politikası</a>'
+         . '<button type="button" data-consent-open>Çerez Tercihleri</button>'
+         . '</div>';
+}
+
+// Çerez biçimi js/tracking.js içindeki writeConsent() ile aynı olmalı.
+function has_marketing_consent(): bool {
+    $c = $_COOKIE['ak_consent'] ?? '';
+    return is_string($c) && preg_match('/^v1\.a[01]\.m1$/D', $c) === 1;
+}
+
+// Meta Conversions API'ye Lead olayı gönderir. Onay veya ayar yoksa hiçbir şey göndermez.
+function send_meta_lead(string $event_id, string $email, string $name, string $phone, string $path): void {
+    $pixel = get_setting('meta_pixel_id', META_PIXEL_DEFAULT);
+    $token = get_setting('meta_capi_token', '');
+    if (!has_marketing_consent() || !$token || !preg_match('/^\d{5,20}$/D', $pixel)) return;
+
+    $lower = fn(string $s): string => mb_strtolower(strtr(trim($s), ['İ' => 'i']), 'UTF-8');
+    $parts = preg_split('/\s+/u', $lower($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $last  = count($parts) > 1 ? array_pop($parts) : '';
+
+    $user = [
+        'em' => [hash('sha256', $lower($email))],
+        'client_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+    ];
+    if ($parts) $user['fn'] = [hash('sha256', implode(' ', $parts))];
+    if ($last)  $user['ln'] = [hash('sha256', $last)];
+    // Meta telefonu ülke koduyla ister; 05XX ve 5XX yazımlarını 905XX biçimine çevir
+    $digits = preg_replace(['/\D/', '/^00/', '/^0?(5\d{9})$/'], ['', '', '90$1'], $phone);
+    if (strlen($digits) >= 10) $user['ph'] = [hash('sha256', $digits)];
+
+    // Uygulama ters proxy arkasında; gerçek istemci IP'si X-Forwarded-For'un ilk değeridir.
+    $ip = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '')[0]);
+    if (filter_var($ip, FILTER_VALIDATE_IP)) $user['client_ip_address'] = $ip;
+    foreach (['fbp' => '_fbp', 'fbc' => '_fbc'] as $key => $cookie) {
+        $v = $_COOKIE[$cookie] ?? '';
+        if (is_string($v) && preg_match('/^fb\.[\w.-]{1,500}$/D', $v)) $user[$key] = $v;
+    }
+
+    $payload = ['data' => [[
+        'event_name'       => 'Lead',
+        'event_time'       => time(),
+        'event_id'         => $event_id,
+        'action_source'    => 'website',
+        'event_source_url' => SITE_URL . $path,
+        'user_data'        => $user,
+        'custom_data'      => ['content_name' => 'contact_form'],
+    ]]];
+    $test = get_setting('meta_test_code', '');
+    if ($test) $payload['test_event_code'] = $test;
+
+    $base = getenv('META_GRAPH_BASE') ?: 'https://graph.facebook.com/v26.0';
+    $ch = curl_init("$base/$pixel/events");
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json', "Authorization: Bearer $token"],
+        CURLOPT_POSTFIELDS     => json_encode($payload),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 2,
+        CURLOPT_TIMEOUT        => 4,
+    ]);
+    $res  = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    if ($code !== 200) error_log("Meta CAPI hata ($code): " . (curl_error($ch) ?: substr((string)$res, 0, 500)));
+    curl_close($ch);
 }
 
 function redirect(string $url): void {

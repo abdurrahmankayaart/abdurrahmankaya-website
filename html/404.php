@@ -14,8 +14,8 @@ $site_name = get_setting('site_name', 'Abdurrahman Kaya');
   <meta name="theme-color" content="#fbf9f5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=2">
-  <?= ga_snippet() ?>
+  <link rel="stylesheet" href="/css/style.css?v=8">
+  <?= tracking_head() ?>
 </head>
 <body>
 <header id="header">
@@ -47,9 +47,10 @@ $site_name = get_setting('site_name', 'Abdurrahman Kaya');
   <div class="container">
     <div class="footer-bottom">
       <p>© <?= date('Y') ?> <?= e($site_name) ?>. Tüm hakları saklıdır.</p>
+      <?= legal_links() ?>
     </div>
   </div>
 </footer>
-<script src="/js/main.js"></script>
+<script src="/js/main.js?v=3"></script>
 </body>
 </html>

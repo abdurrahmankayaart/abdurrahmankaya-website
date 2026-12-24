@@ -98,6 +98,9 @@ if (contactForm) {
     e.preventDefault();
     const btn    = document.getElementById('cf-submit');
     const result = document.getElementById('cf-result');
+    const label  = btn.textContent;
+    const budget = contactForm.elements.budget.value;
+    const sector = contactForm.elements.sector.value;
     btn.disabled = true;
     btn.textContent = 'Gönderiliyor...';
     result.style.display = 'none';
@@ -110,6 +113,8 @@ if (contactForm) {
         result.className = 'alert alert-success';
         result.textContent = data.message || 'Mesajınız alındı!';
         contactForm.reset();
+        // event_id yalnızca mesaj gerçekten gönderildiyse gelir (honeypot yanıtında yoktur)
+        if (data.event_id) window.akTrackLead?.(data.event_id, { budget_range: budget, sector });
       } else {
         result.className = 'alert alert-danger';
         result.textContent = data.error || 'Bir hata oluştu.';
@@ -120,7 +125,7 @@ if (contactForm) {
       result.textContent = 'Bağlantı hatası. Lütfen tekrar deneyin.';
     }
     btn.disabled = false;
-    btn.textContent = 'Mesaj Gönder ✉️';
+    btn.textContent = label;
   });
 }
 

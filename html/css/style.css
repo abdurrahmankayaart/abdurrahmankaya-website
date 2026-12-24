@@ -1370,3 +1370,67 @@ tbody tr:hover td { background: rgba(60,50,35,.04); }
   .trust-item { font-size: .85rem; }
   .trust-icon { font-size: 1.15rem; }
 }
+
+/* ── Çerez onayı & yasal sayfalar ── */
+.consent {
+  position: fixed;
+  left: 1rem; bottom: 1rem;
+  z-index: 1100;
+  width: min(440px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.consent-title { font-size: 1.0625rem; margin-bottom: .4rem; outline: none; }
+.consent p { font-size: .875rem; line-height: 1.6; }
+.consent p a, .form-notice a { color: var(--accent-l); text-decoration: underline; }
+.consent-options { display: grid; gap: .6rem; margin-top: .9rem; }
+.consent-options[hidden] { display: none; }
+.consent-options label { display: flex; gap: .6rem; align-items: flex-start; font-size: .875rem; color: var(--muted); }
+.consent-options input { margin-top: .25rem; width: 1rem; height: 1rem; accent-color: var(--accent); flex-shrink: 0; }
+.consent-options strong { display: block; color: var(--text); }
+.consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.consent-actions .btn { font-family: inherit; flex: 1 1 auto; justify-content: center; min-height: 44px; box-shadow: none; }
+.consent-actions .btn-primary { background: var(--accent-l); }
+.consent :focus-visible { outline: 2px solid var(--accent-l); outline-offset: 2px; }
+.form-notice { font-size: .8125rem; margin-top: 1rem; }
+.legal-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .8125rem; }
+.legal-links a, .legal-links button {
+  background: none; border: none; padding: .25rem 0;
+  font: inherit; color: var(--muted); cursor: pointer; text-decoration: underline;
+}
+.legal-table { overflow-x: auto; margin: 1rem 0 1.5rem; }
+.legal-table table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.legal-table th, .legal-table td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+/* ── Hizmet sayfaları, vakalar, WhatsApp butonu ── */
+.hero-promise { font-size: 1.1875rem; font-weight: 600; color: var(--text); line-height: 1.5; margin-bottom: .75rem; }
+.service-page { max-width: 860px; }
+.service-page .hero-actions { margin-top: 1.5rem; }
+.breadcrumb { font-size: .875rem; color: var(--muted); margin-bottom: 1rem; }
+.breadcrumb a { text-decoration: underline; }
+.service-steps { display: grid; gap: 1rem; margin-bottom: 1.25rem; }
+.service-steps dt { font-weight: 600; color: var(--text); }
+.service-steps dd { color: var(--muted); }
+.cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; }
+.case-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+.case-card img { width: 100%; border-radius: var(--radius); margin-bottom: 1rem; }
+.case-card h3 { margin-bottom: .25rem; }
+.case-meta { font-size: .8125rem; margin-bottom: .75rem; }
+.case-result { font-size: 1.25rem; font-weight: 700; color: var(--accent-l); margin-bottom: .75rem; }
+.case-card p + p { margin-top: .5rem; }
+.testimonial-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.wa-float {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 900;
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 52px; padding: 0 1.25rem;
+  background: #0b6354; color: #fff; font-weight: 600; font-size: .9375rem;
+  border-radius: 9999px; box-shadow: var(--shadow-lg);
+}
+.wa-float:hover { background: #084c40; }
+.wa-float:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (max-width: 768px) { footer { padding-bottom: 5rem; } }

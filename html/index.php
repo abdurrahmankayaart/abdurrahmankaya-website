@@ -11,6 +11,11 @@ try {
     $posts = db()->query("SELECT id,slug,title,excerpt,category,cover_image,created_at FROM posts WHERE published=1 ORDER BY created_at DESC LIMIT 3")->fetchAll();
 } catch (Throwable) { $posts = []; }
 
+$approved     = fn(string $key): array => array_filter(json_setting($key), fn($r) => !empty($r['approved']));
+$cases        = $approved('cases');
+$testimonials = $approved('testimonials');
+$wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiyorum.');
+
 $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
 ?>
 <!DOCTYPE html>
@@ -75,8 +80,8 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=6">
-  <?= ga_snippet() ?>
+  <link rel="stylesheet" href="/css/style.css?v=8">
+  <?= tracking_head() ?>
 </head>
 <body>
 
@@ -116,10 +121,11 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
           <?= e($site_title) ?>
         </div>
         <h1 class="animate-up delay-1"><?= e($cfg['hero_title'] ?? 'Facebook & Meta Reklam Uzmanı') ?></h1>
+        <p class="hero-promise animate-up delay-1"><?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?></p>
         <p class="hero-desc animate-up delay-2"><?= e($cfg['hero_subtitle'] ?? '') ?></p>
         <div class="hero-actions animate-up delay-3">
-          <a href="#hizmetler" class="btn btn-primary btn-lg">Hizmetleri Keşfet</a>
-          <a href="#hakkimda"  class="btn btn-outline btn-lg">Hakkımda</a>
+          <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz Ön Görüşme Al</a>
+          <?php if ($wa): ?><a href="<?= e($wa) ?>" class="btn btn-outline btn-lg" target="_blank" rel="noopener">WhatsApp'tan Yaz</a><?php endif; ?>
         </div>
         <div class="hero-stats">
           <div class="hero-stat">
@@ -175,30 +181,14 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
       <p data-reveal>Facebook ve Instagram reklamlarınızı profesyonel bir şekilde yöneterek işletmenizi büyütüyorum.</p>
     </div>
     <div class="services-grid">
+      <?php foreach (require __DIR__ . '/services.php' as $slug => $s): ?>
       <div class="service-card" data-reveal>
-        <div class="service-icon">🎯</div>
-        <h3>Meta Reklam Yönetimi</h3>
-        <p>Facebook ve Instagram reklamlarınızı hedef kitleye özel stratejilerle yönetir, bütçenizi en verimli şekilde kullanırım.</p>
-        <a href="#iletisim" class="learn-more">Detaylı İncele →</a>
+        <div class="service-icon"><?= $s['icon'] ?></div>
+        <h3><?= e($s['name']) ?></h3>
+        <p><?= e($s['card']) ?></p>
+        <a href="/hizmetler/<?= e($slug) ?>" class="learn-more" aria-label="Detaylı İncele: <?= e($s['name']) ?>">Detaylı İncele →</a>
       </div>
-      <div class="service-card" data-reveal>
-        <div class="service-icon">📊</div>
-        <h3>Reklam Optimizasyonu</h3>
-        <p>Mevcut kampanyalarınızı analiz ederek dönüşüm oranlarını artırır, reklam maliyetlerini düşürürüm.</p>
-        <a href="#iletisim" class="learn-more">Detaylı İncele →</a>
-      </div>
-      <div class="service-card" data-reveal>
-        <div class="service-icon">🛍️</div>
-        <h3>E-Ticaret Reklamları</h3>
-        <p>Meta Catalog, Dynamic Ads ve Advantage+ alışveriş kampanyalarıyla e-ticaret satışlarınızı büyütürüm.</p>
-        <a href="#iletisim" class="learn-more">Detaylı İncele →</a>
-      </div>
-      <div class="service-card" data-reveal>
-        <div class="service-icon">📈</div>
-        <h3>Strateji & Danışmanlık</h3>
-        <p>İşletmenize özel Meta reklam stratejisi oluşturur, ekibinizi eğitir ve büyüme yol haritanızı çizerim.</p>
-        <a href="#iletisim" class="learn-more">Detaylı İncele →</a>
-      </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -264,51 +254,55 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
   </div>
 </section>
 
-<!-- ── Referanslar ── -->
+<!-- ── Vakalar (admin > Referanslar) ── -->
+<?php if ($cases): ?>
+<section id="vakalar" class="section" style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-header">
+      <span class="badge badge-accent" data-reveal>Vakalar</span>
+      <h2 data-reveal>Yapılan İş ve Sonucu</h2>
+    </div>
+    <div class="cases-grid">
+      <?php foreach ($cases as $c): ?>
+      <article class="case-card" data-reveal>
+        <?php if ($c['image']): ?><img src="<?= e($c['image']) ?>" alt="<?= e($c['client']) ?> reklam sonuçları" loading="lazy"><?php endif; ?>
+        <h3><?= e($c['client']) ?></h3>
+        <p class="case-meta"><?= e(implode(' · ', array_filter([$c['sector'], $c['period']]))) ?></p>
+        <?php if ($c['result']): ?><p class="case-result"><?= e($c['result']) ?></p><?php endif; ?>
+        <?php if ($c['before']): ?><p><strong>Başlangıç:</strong> <?= e($c['before']) ?></p><?php endif; ?>
+        <?php if ($c['work']): ?><p><strong>Yapılanlar:</strong> <?= e($c['work']) ?></p><?php endif; ?>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- ── Müşteri yorumları (admin > Referanslar) ── -->
+<?php if ($testimonials): ?>
 <section id="referanslar" class="section" style="background:var(--bg2)">
   <div class="container">
     <div class="section-header">
       <span class="badge badge-accent" data-reveal>Referanslar</span>
-      <h2 data-reveal>Müşterilerimiz Ne Diyor?</h2>
-      <p data-reveal>Birlikte çalıştığımız işletmelerin deneyimleri.</p>
+      <h2 data-reveal>Müşterilerim Ne Diyor?</h2>
     </div>
     <div class="testimonials-grid">
+      <?php foreach ($testimonials as $r): ?>
       <div class="testimonial-card" data-reveal>
-        <div class="testimonial-stars">★★★★★</div>
-        <p>Abdurrahman ile çalışmaya başladıktan sonra Facebook reklamlarımızın dönüşüm oranı ikiye katlandı. Bütçemizi çok daha verimli kullanıyoruz, her hafta detaylı rapor alıyoruz.</p>
+        <p><?= e($r['text']) ?></p>
         <div class="testimonial-author">
-          <div class="testimonial-avatar">ME</div>
+          <div class="testimonial-avatar"><?php if ($r['image']): ?><img src="<?= e($r['image']) ?>" alt=""><?php else: ?><?= e(mb_substr($r['name'], 0, 1)) ?><?php endif; ?></div>
           <div>
-            <strong>Mehmet Erdem</strong>
-            <span>E-Ticaret İşletmecisi</span>
+            <strong><?= e($r['name']) ?></strong>
+            <span><?php if ($r['link']): ?><a href="<?= e($r['link']) ?>" target="_blank" rel="noopener nofollow"><?= e($r['role'] ?: $r['link']) ?></a><?php else: ?><?= e($r['role']) ?><?php endif; ?></span>
           </div>
         </div>
       </div>
-      <div class="testimonial-card" data-reveal>
-        <div class="testimonial-stars">★★★★★</div>
-        <p>Instagram reklamlarımızda çok zorlanıyorduk, para gidiyordu ama sonuç yoktu. Abdurrahman hedef kitle analizini düzeltti ve ilk ayda müşteri başvurularımız %70 arttı.</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">AY</div>
-          <div>
-            <strong>Ayşe Yılmaz</strong>
-            <span>Güzellik Salonu Sahibi</span>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card" data-reveal>
-        <div class="testimonial-stars">★★★★★</div>
-        <p>Meta Pixel kurulumu ve katalog reklamları konusunda çok profesyonel destek aldık. Aylık reklam raporları sayesinde nereye yatırım yaptığımızı net görüyoruz.</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">KD</div>
-          <div>
-            <strong>Kemal Doğan</strong>
-            <span>Online Mağaza Sahibi</span>
-          </div>
-        </div>
-      </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- ── Blog ── -->
 <?php if ($posts): ?>
@@ -433,29 +427,7 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
         </div>
       </div>
 
-      <form class="contact-form" id="contactForm" novalidate>
-        <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="cf-name">Ad Soyad *</label>
-            <input type="text" id="cf-name" name="name" class="form-control" required placeholder="Adınız Soyadınız">
-          </div>
-          <div class="form-group">
-            <label for="cf-email">E-posta *</label>
-            <input type="email" id="cf-email" name="email" class="form-control" required placeholder="ornek@email.com">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="cf-subject">Konu</label>
-          <input type="text" id="cf-subject" name="subject" class="form-control" placeholder="Proje danışmanlığı, iş birliği...">
-        </div>
-        <div class="form-group">
-          <label for="cf-message">Mesajınız *</label>
-          <textarea id="cf-message" name="message" class="form-control" rows="5" required placeholder="Projenizi ve ihtiyaçlarınızı anlatın..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary btn-lg" id="cf-submit">Mesaj Gönder ✉️</button>
-        <div id="cf-result" style="margin-top:1rem;display:none"></div>
-      </form>
+<?php $service = ''; include __DIR__ . '/contact_form.php'; ?>
     </div>
   </div>
 </section>
@@ -488,6 +460,7 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
     </div>
     <div class="footer-bottom">
       <p>© <?= date('Y') ?> <?= e($site_name) ?>. Tüm hakları saklıdır.</p>
+      <?= legal_links() ?>
       <div class="social-links">
         <?php if ($cfg['linkedin']  ?? ''): ?><a href="<?= e($cfg['linkedin'])  ?>" class="social-link social-link--named" aria-label="LinkedIn"  target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg><span>LinkedIn</span></a><?php endif; ?>
         <?php if ($cfg['github']    ?? ''): ?><a href="<?= e($cfg['github'])    ?>" class="social-link social-link--named" aria-label="GitHub"    target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg><span>GitHub</span></a><?php endif; ?>
@@ -498,6 +471,7 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
   </div>
 </footer>
 
-<script src="/js/main.js"></script>
+<?= whatsapp_float($cfg) ?>
+<script src="/js/main.js?v=3"></script>
 </body>
 </html>

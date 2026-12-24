@@ -26,16 +26,27 @@ $_SESSION['contact_hits'] = $hits;
 // Input doğrulama
 $name    = str_replace(["\r", "\n"], '', trim($_POST['name']    ?? ''));
 $email   = trim($_POST['email']   ?? '');
-$subject = str_replace(["\r", "\n"], '', trim($_POST['subject'] ?? 'İletişim Formu'));
+$phone   = trim($_POST['phone']   ?? '');
+$sector  = LEAD_SECTORS[$_POST['sector'] ?? ''] ?? '';
+$budget  = LEAD_BUDGETS[$_POST['budget'] ?? ''] ?? '';
+$slug    = $_POST['service'] ?? '';
+$service = (require __DIR__ . '/services.php')[$slug]['name'] ?? '';
+$subject = 'Ön görüşme talebi: ' . ($service ?: $sector);
 $message = trim($_POST['message'] ?? '');
 
 if (!$name || !$email || !$message) {
     http_response_code(400); echo json_encode(['error' => 'Ad, e-posta ve mesaj zorunludur.']); exit;
 }
+if (!$sector || !$budget) {
+    http_response_code(400); echo json_encode(['error' => 'Lütfen sektörünüzü ve aylık reklam bütçenizi seçin.']); exit;
+}
+if ($phone !== '' && !preg_match('/^[\d\s()+.-]{7,25}$/D', $phone)) {
+    http_response_code(400); echo json_encode(['error' => 'Geçersiz telefon numarası.']); exit;
+}
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400); echo json_encode(['error' => 'Geçersiz e-posta adresi.']); exit;
 }
-if (mb_strlen($name) > 100 || mb_strlen($subject) > 200 || mb_strlen($message) > 5000) {
+if (mb_strlen($name) > 100 || mb_strlen($message) > 5000) {
     http_response_code(400); echo json_encode(['error' => 'Girilen veriler çok uzun.']); exit;
 }
 
@@ -56,7 +67,10 @@ $body = "
 <table cellpadding='8' style='border-collapse:collapse;width:100%'>
 <tr><td style='font-weight:bold;width:120px'>Ad Soyad:</td><td>" . htmlspecialchars($name) . "</td></tr>
 <tr><td style='font-weight:bold'>E-posta:</td><td><a href='mailto:" . htmlspecialchars($email) . "'>" . htmlspecialchars($email) . "</a></td></tr>
-<tr><td style='font-weight:bold'>Konu:</td><td>" . htmlspecialchars($subject) . "</td></tr>
+<tr><td style='font-weight:bold'>Telefon:</td><td>" . htmlspecialchars($phone ?: '-') . "</td></tr>
+<tr><td style='font-weight:bold'>Sektör:</td><td>" . htmlspecialchars($sector) . "</td></tr>
+<tr><td style='font-weight:bold'>Aylık bütçe:</td><td>" . htmlspecialchars($budget) . "</td></tr>
+<tr><td style='font-weight:bold'>Hizmet:</td><td>" . htmlspecialchars($service ?: '-') . "</td></tr>
 <tr><td style='font-weight:bold;vertical-align:top'>Mesaj:</td><td>" . nl2br(htmlspecialchars($message)) . "</td></tr>
 </table>
 <hr style='border:1px solid #eee;margin-top:20px'>
@@ -98,7 +112,10 @@ if ($smtp_host && $smtp_user && $smtp_pass && file_exists(__DIR__ . '/vendor/aut
 }
 
 if ($sent) {
-    echo json_encode(['success' => true, 'message' => 'Mesajınız alındı, en kısa sürede dönüş yapacağım.']);
+    // Aynı kimlik Pixel'e de gider; Meta iki olayı tek Lead olarak sayar
+    $event_id = bin2hex(random_bytes(16));
+    send_meta_lead($event_id, $email, $name, $phone, $service ? "/hizmetler/$slug" : '/');
+    echo json_encode(['success' => true, 'event_id' => $event_id, 'message' => 'Mesajınız alındı, en kısa sürede dönüş yapacağım.']);
 } else {
     http_response_code(500);
     echo json_encode(['error' => 'Mesaj gönderilemedi. Lütfen doğrudan e-posta ile ulaşın.']);

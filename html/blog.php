@@ -58,8 +58,8 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=6">
-  <?= ga_snippet() ?>
+  <link rel="stylesheet" href="/css/style.css?v=8">
+  <?= tracking_head() ?>
 </head>
 <body>
 
@@ -160,11 +160,13 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
   <div class="container">
     <div class="footer-bottom">
       <p>© <?= date('Y') ?> <?= e($site_name) ?>. Tüm hakları saklıdır.</p>
+      <?= legal_links() ?>
       <a href="/" style="color:var(--dim);font-size:.875rem">← Ana Sayfaya Dön</a>
     </div>
   </div>
 </footer>
 
-<script src="/js/main.js"></script>
+<?= whatsapp_float($cfg) ?>
+<script src="/js/main.js?v=3"></script>
 </body>
 </html>

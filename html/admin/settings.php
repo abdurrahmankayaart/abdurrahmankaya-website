@@ -39,13 +39,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['hero_photo_file'])) 
 
 // Ayarları kaydet
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file'])) {
-    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_subtitle','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','smtp_host','smtp_port','smtp_user','smtp_pass'];
+    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','hero_subtitle','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user','smtp_pass'];
     try {
         $stmt = db()->prepare("INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=?");
         foreach ($fields as $f) {
             $val = trim($_POST[$f] ?? '');
             $stmt->execute([$f, $val, $val]);
         }
+        // Token forma geri yazılmaz; boş bırakılırsa kayıtlı değer korunur
+        $token = trim($_POST['meta_capi_token'] ?? '');
+        if (!empty($_POST['meta_capi_token_clear'])) $stmt->execute(['meta_capi_token', '', '']);
+        elseif ($token !== '') $stmt->execute(['meta_capi_token', $token, $token]);
         $success = 'Ayarlar kaydedildi!';
     } catch (Throwable $e) {
         $error = 'Hata: ' . $e->getMessage();
@@ -134,6 +138,10 @@ $cfg = get_all_settings();
             <input type="text" name="hero_title" class="form-control" value="<?= e($cfg['hero_title'] ?? '') ?>">
           </div>
           <div class="form-group">
+            <label>Vaat cümlesi (başlığın altında)</label>
+            <input type="text" name="hero_promise" class="form-control" value="<?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?>">
+          </div>
+          <div class="form-group">
             <label>Alt Başlık / Açıklama</label>
             <textarea name="hero_subtitle" class="form-control" rows="3"><?= e($cfg['hero_subtitle'] ?? '') ?></textarea>
           </div>
@@ -212,6 +220,21 @@ $cfg = get_all_settings();
               <label>Google Analytics 4 Measurement ID</label>
               <input type="text" name="ga_id" class="form-control" value="<?= e($cfg['ga_id'] ?? '') ?>" placeholder="G-XXXXXXXXXX">
               <small style="color:var(--dim)">Google Analytics konsolundan alınan Measurement ID. Boş bırakırsanız GA devre dışı.</small>
+            </div>
+            <div class="form-group">
+              <label>Meta Pixel ID</label>
+              <input type="text" name="meta_pixel_id" class="form-control" inputmode="numeric" value="<?= e($cfg['meta_pixel_id'] ?? META_PIXEL_DEFAULT) ?>" placeholder="123456789012345">
+              <small style="color:var(--dim)">Events Manager'daki veri kümesi kimliği. Boş bırakırsanız Pixel devre dışı.</small>
+            </div>
+            <div class="form-group">
+              <label>Meta Test Kodu (geçici)</label>
+              <input type="text" name="meta_test_code" class="form-control" value="<?= e($cfg['meta_test_code'] ?? '') ?>" placeholder="TEST12345">
+              <small style="color:var(--dim)">Yalnızca test sırasında doldurun, test bitince silin.</small>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Meta Conversions API Token</label>
+              <input type="password" name="meta_capi_token" class="form-control" autocomplete="new-password" placeholder="<?= ($cfg['meta_capi_token'] ?? '') ? 'Kayıtlı. Değiştirmek için yeni token girin' : 'Events Manager > Ayarlar > Erişim belirteci oluştur' ?>">
+              <?php if ($cfg['meta_capi_token'] ?? ''): ?><label style="margin-top:.5rem"><input type="checkbox" name="meta_capi_token_clear" value="1"> Kayıtlı token'ı sil</label><?php endif; ?>
             </div>
             <div class="form-group">
               <label>SMTP Host</label>
