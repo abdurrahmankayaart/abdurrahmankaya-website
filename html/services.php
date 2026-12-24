@@ -2,7 +2,6 @@
 // Hizmet sayfalarının içeriği. Anahtar, /hizmetler/<anahtar> adresidir.
 return [
     'meta-reklam-yonetimi' => [
-        'icon'    => '🎯',
         'name'    => 'Meta Reklam Yönetimi',
         'card'    => 'Facebook ve Instagram reklamlarınızı hedef kitleye özel stratejilerle yönetir, bütçenizi en verimli şekilde kullanırım.',
         'title'   => 'Meta Reklam Yönetimi: Facebook ve Instagram',
@@ -16,13 +15,8 @@ return [
             'Haftalık optimizasyon'   => 'Sonuç vermeyen reklamları durdurur, bütçeyi iyi çalışanlara kaydırırım.',
             'Aylık rapor'             => 'Harcama, sonuç ve sonuç başına maliyeti sade bir raporla paylaşırım.',
         ],
-        'faq'     => [
-            'Reklam bütçesi yönetim ücretine dahil mi?' => 'Hayır. Reklam bütçesini doğrudan Meta\'ya siz ödersiniz. Yönetim ücreti aylık sabittir ve ayrıdır.',
-            'Reklam hesabı kimin olur?'                 => 'Hesap sizindir. Ben ortak erişimle çalışırım; geçmiş veriler ve Pixel birikimi sizde kalır.',
-        ],
     ],
     'reklam-optimizasyonu' => [
-        'icon'    => '📊',
         'name'    => 'Reklam Optimizasyonu',
         'card'    => 'Mevcut kampanyalarınızı analiz eder, bütçenin nerede boşa gittiğini bulur ve düzeltirim.',
         'title'   => 'Facebook ve Instagram Reklam Optimizasyonu',
@@ -36,13 +30,8 @@ return [
             'Öncelikli yapılacaklar' => 'Bulguları etkisine göre sıralar, nereden başlayacağımızı netleştiririm.',
             'Uygulama ve test'       => 'Değişiklikleri kontrollü yapar, A/B testleriyle sonucu ölçerim.',
         ],
-        'faq'     => [
-            'Kampanyalarımı sıfırdan mı kurarsınız?' => 'Gerekmedikçe hayır. Çalışan kampanyaları korur, değişiklikleri öğrenme sürecini bozmayacak şekilde yaparım.',
-            'Sonuç ne zaman görülür?'                 => 'İlk 2 hafta genellikle veri toplama dönemidir. Net tablo çoğunlukla ilk ayın sonunda oluşur.',
-        ],
     ],
     'e-ticaret-reklamlari' => [
-        'icon'    => '🛍️',
         'name'    => 'E-Ticaret Reklamları',
         'card'    => 'Katalog, dinamik reklam ve Advantage+ alışveriş kampanyalarıyla ürünlerinizi doğru kişiye gösteririm.',
         'title'   => 'E-Ticaret için Facebook ve Instagram Reklamları',
@@ -56,13 +45,8 @@ return [
             'Dinamik yeniden pazarlama' => 'Ürüne bakan veya sepette bırakan kişilere aynı ürünleri tekrar gösteririm.',
             'Satış raporu'             => 'ROAS, satın alma başına maliyet ve ürün bazında sonuçları her ay paylaşırım.',
         ],
-        'faq'     => [
-            'Hangi altyapılarla çalışıyorsunuz?' => 'Pixel ve katalog bağlantısını destekleyen altyapılarla çalışabiliriz. Kullandığınız altyapıyı ön görüşmede birlikte kontrol ederiz.',
-            'E-ticaret için bütçe ne olmalı?'     => 'Genel önerim aylık en az 3.000–5.000 ₺, e-ticarette bu rakam daha yüksek olabilir. Ürün fiyatınıza ve kâr marjınıza göre birlikte hesaplarız.',
-        ],
     ],
     'strateji-danismanlik' => [
-        'icon'    => '📈',
         'name'    => 'Strateji & Danışmanlık',
         'card'    => 'İşletmenize özel Meta reklam stratejisi oluşturur, ekibinizi eğitir ve yol haritanızı çizerim.',
         'title'   => 'Meta Reklam Danışmanlığı ve Ekip Eğitimi',
@@ -74,10 +58,6 @@ return [
             'Reklam stratejisi'   => 'Hedef kitle, teklif, kreatif ve bütçe planını tek bir yol haritasında toplarım.',
             'Ekip eğitimi'        => 'Reklam Yöneticisi\'ni kendi hesabınız üzerinden, uygulamalı anlatırım.',
             'Düzenli değerlendirme' => 'Sonuçları birlikte inceler, sonraki adımları belirleriz.',
-        ],
-        'faq'     => [
-            'Danışmanlıkla yönetim arasındaki fark ne?' => 'Yönetimde reklamları ben kurar ve takip ederim. Danışmanlıkta işi ekibiniz yapar, ben yön verir ve kontrol ederim.',
-            'Sonradan yönetime geçebilir miyiz?'         => 'Evet. Hesap ve strateji hazır olduğu için geçiş kolay olur.',
         ],
     ],
 ];

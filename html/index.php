@@ -11,12 +11,11 @@ try {
     $posts = db()->query("SELECT id,slug,title,excerpt,category,cover_image,created_at FROM posts WHERE published=1 ORDER BY created_at DESC LIMIT 3")->fetchAll();
 } catch (Throwable) { $posts = []; }
 
-$approved     = fn(string $key): array => array_filter(json_setting($key), fn($r) => !empty($r['approved']));
-$cases        = $approved('cases');
-$testimonials = $approved('testimonials');
+$logos        = approved_references('logos');
+$cases        = approved_references('cases');
+$testimonials = approved_references('testimonials');
 $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiyorum.');
 
-$skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
 ?>
 <!DOCTYPE html>
 <html lang="tr">
@@ -64,23 +63,12 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
   ];
   ?>
   <script type="application/ld+json"><?= json_encode($ldBusiness, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-  <script type="application/ld+json"><?= json_encode([
-    '@context' => 'https://schema.org',
-    '@type'    => 'FAQPage',
-    'mainEntity' => [
-      ['@type'=>'Question','name'=>'Minimum reklam bütçesi ne kadar olmalı?','acceptedAnswer'=>['@type'=>'Answer','text'=>'Facebook ve Instagram reklamları için işe yarar sonuçlar alabilmek adına aylık minimum 3.000–5.000 ₺ reklam bütçesi öneriyorum. Bütçeyi hedef, sektör ve rekabete göre birlikte belirleyebiliriz.']],
-      ['@type'=>'Question','name'=>'İlk sonuçları ne zaman görürüm?','acceptedAnswer'=>['@type'=>'Answer','text'=>'Meta algoritması yeni kampanyalarda öğrenme sürecine ihtiyaç duyar. Genellikle ilk ayın sonunda net bir tablo ortaya çıkar ve 2-3. aydan itibaren kampanyalar tam verimde çalışmaya başlar.']],
-      ['@type'=>'Question','name'=>'Reklam yönetim ücreti nasıl belirleniyor?','acceptedAnswer'=>['@type'=>'Answer','text'=>'Ücret; reklam bütçenize, kampanya sayısına ve hizmet kapsamına göre değişir. Aylık sabit yönetim ücreti modeli uyguluyorum. Kesin fiyat için ücretsiz ön görüşme talep edebilirsiniz.']],
-      ['@type'=>'Question','name'=>'Mevcut reklam hesabımı devredebilir miyim?','acceptedAnswer'=>['@type'=>'Answer','text'=>'Evet, mevcut Business Manager hesabınıza ortak erişim alarak çalışabiliriz. Hesabınız her zaman sizin kontrolünüzde kalır.']],
-      ['@type'=>'Question','name'=>'Sözleşme süresi var mı?','acceptedAnswer'=>['@type'=>'Answer','text'=>'Minimum 3 aylık çalışma öneriyorum çünkü Meta algoritmasının öğrenme süreci zaman alıyor. Ancak uzun vadeli taahhüt zorunluluğu yoktur.']],
-    ],
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#fbf9f5">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -88,23 +76,23 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
 <div class="mobile-menu" role="dialog" aria-label="Navigasyon menüsü">
   <button class="mobile-close" aria-label="Kapat">✕</button>
   <a href="#anasayfa">Anasayfa</a>
+  <?php if (has_references()): ?><a href="#referanslar">Referanslar</a><?php endif; ?>
   <a href="#hakkimda">Hakkımda</a>
-  <a href="#hizmetler">Hizmetler</a>
   <a href="/blog.php">Blog</a>
-  <a href="#iletisim" class="btn btn-primary" style="margin-top:.5rem;justify-content:center">İletişime Geç</a>
+  <a href="#iletisim" class="btn btn-primary" style="margin-top:.5rem;justify-content:center">İletişime geç</a>
 </div>
 
 <header id="header" role="banner">
   <div class="container">
     <nav class="nav-inner" aria-label="Ana navigasyon">
-      <a href="/" class="nav-logo">AK<span>.</span></a>
+      <a href="/" class="nav-logo"><?= e($site_name) ?></a>
       <ul class="nav-links">
         <li><a href="#anasayfa">Anasayfa</a></li>
+        <?php if (has_references()): ?><li><a href="#referanslar">Referanslar</a></li><?php endif; ?>
         <li><a href="#hakkimda">Hakkımda</a></li>
-        <li><a href="#hizmetler">Hizmetler</a></li>
         <li><a href="/blog.php">Blog</a></li>
       </ul>
-      <a href="#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime Geç</a>
+      <a href="#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime geç</a>
       <button class="hamburger" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
     </nav>
   </div>
@@ -113,311 +101,134 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
 <main>
 <!-- ── Hero ── -->
 <section id="anasayfa" class="hero">
-  <div class="container">
-    <div class="hero-grid">
-      <div class="hero-content">
-        <div class="hero-badge animate-up">
-          <span class="hero-badge-dot"></span>
-          <?= e($site_title) ?>
-        </div>
-        <h1 class="animate-up delay-1"><?= e($cfg['hero_title'] ?? 'Facebook & Meta Reklam Uzmanı') ?></h1>
-        <p class="hero-promise animate-up delay-1"><?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?></p>
-        <p class="hero-desc animate-up delay-2"><?= e($cfg['hero_subtitle'] ?? '') ?></p>
-        <div class="hero-actions animate-up delay-3">
-          <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz Ön Görüşme Al</a>
-          <?php if ($wa): ?><a href="<?= e($wa) ?>" class="btn btn-outline btn-lg" target="_blank" rel="noopener">WhatsApp'tan Yaz</a><?php endif; ?>
-        </div>
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <div class="hero-stat-num" data-counter data-target="<?= (int)($cfg['stat_years'] ?? 5) ?>" data-suffix="+">0</div>
-            <div class="hero-stat-lbl">Yıl Deneyim</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-num" data-counter data-target="<?= (int)($cfg['stat_projects'] ?? 50) ?>" data-suffix="+">0</div>
-            <div class="hero-stat-lbl">Tamamlanan Proje</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-num" data-counter data-target="<?= (int)($cfg['stat_clients'] ?? 30) ?>" data-suffix="+">0</div>
-            <div class="hero-stat-lbl">Mutlu Müşteri</div>
-          </div>
-        </div>
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <h1><?= e($cfg['hero_title'] ?? 'Facebook & Meta Reklam Uzmanı') ?></h1>
+      <p class="hero-promise"><?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?></p>
+      <div class="hero-actions">
+        <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz ön görüşme al</a>
+        <?php if ($wa): ?><a href="<?= e($wa) ?>" class="text-link" target="_blank" rel="noopener">WhatsApp'tan yaz</a><?php endif; ?>
       </div>
-      <div class="hero-img-wrap animate-up delay-2">
-        <div class="hero-img-ring">
-          <div class="hero-img-inner">
-            <?php if ($hero_photo): ?>
-              <img src="<?= e($hero_photo) ?>" alt="<?= e($site_name) ?>">
-            <?php else: ?>
-              <div class="hero-placeholder">👨‍💻</div>
-            <?php endif; ?>
-          </div>
-        </div>
-        <div class="hero-float-badge top-right">✅ <?= (int)($cfg['stat_years'] ?? 5) ?>+ Yıl Deneyim</div>
-        <div class="hero-float-badge bottom-left">⭐ <?= (int)($cfg['stat_projects'] ?? 50) ?>+ Proje</div>
-      </div>
+      <dl class="hero-stats">
+        <div><dt>Deneyim</dt><dd><?= (int)($cfg['stat_years'] ?? 5) ?>+ yıl</dd></div>
+        <div><dt>Tamamlanan proje</dt><dd><?= (int)($cfg['stat_projects'] ?? 50) ?>+</dd></div>
+        <div><dt>Müşteri</dt><dd><?= (int)($cfg['stat_clients'] ?? 30) ?>+</dd></div>
+      </dl>
     </div>
+    <?php if ($hero_photo): ?>
+    <div class="hero-photo"><img src="<?= e($hero_photo) ?>" alt="<?= e($site_name) ?>, bilgisayar başında çalışırken" width="960" height="1200" fetchpriority="high"></div>
+    <?php endif; ?>
   </div>
 </section>
 
-<!-- ── Güven Rozetleri ── -->
-<section class="trust-bar" aria-label="Uzmanlık alanları">
+<!-- ── Referanslar (admin > Referanslar) ── -->
+<?php if ($logos || $cases || $testimonials): ?>
+<section id="referanslar" class="section section-alt">
   <div class="container">
-    <div class="trust-grid">
-      <div class="trust-item" data-reveal><span class="trust-icon">🎯</span><span>Meta Ads Uzmanı</span></div>
-      <div class="trust-item" data-reveal><span class="trust-icon">📘</span><span>Facebook Reklamcılığı</span></div>
-      <div class="trust-item" data-reveal><span class="trust-icon">📸</span><span>Instagram Reklamları</span></div>
-      <div class="trust-item" data-reveal><span class="trust-icon">📊</span><span>Reklam Hesabı Yönetimi</span></div>
-      <div class="trust-item" data-reveal><span class="trust-icon">🚀</span><span>Advantage+ &amp; Andromeda</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ── Hizmetler ── -->
-<section id="hizmetler" class="section">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>Hizmetler</span>
-      <h2 data-reveal>Size Nasıl Yardımcı Olabilirim?</h2>
-      <p data-reveal>Facebook ve Instagram reklamlarınızı profesyonel bir şekilde yöneterek işletmenizi büyütüyorum.</p>
-    </div>
-    <div class="services-grid">
-      <?php foreach (require __DIR__ . '/services.php' as $slug => $s): ?>
-      <div class="service-card" data-reveal>
-        <div class="service-icon"><?= $s['icon'] ?></div>
-        <h3><?= e($s['name']) ?></h3>
-        <p><?= e($s['card']) ?></p>
-        <a href="/hizmetler/<?= e($slug) ?>" class="learn-more" aria-label="Detaylı İncele: <?= e($s['name']) ?>">Detaylı İncele →</a>
-      </div>
+    <h2>Birlikte çalıştığım markalar</h2>
+    <?php if ($logos): ?>
+    <?php
+    // Six or more logos scroll in a loop. The second list only closes the loop, so it is hidden from screen readers.
+    $moving = count($logos) >= 6;
+    ?>
+    <div class="<?= $moving ? 'logo-marquee' : '' ?>"<?php if ($moving): ?> style="--loop: <?= count($logos) * 5 ?>s"<?php endif; ?>>
+      <?php foreach ($moving ? [false, true] : [false] as $copy): ?>
+      <ul class="logos"<?= $copy ? ' aria-hidden="true"' : '' ?>>
+        <?php foreach ($logos as $l): $mark = $l['image'] ? '<img src="' . e($l['image']) . '" alt="' . ($copy ? '' : e($l['name'])) . '" decoding="async">' : e($l['name']); ?>
+        <li><?php if ($l['link']): ?><a href="<?= e($l['link']) ?>" target="_blank" rel="noopener nofollow"<?= $copy ? ' tabindex="-1"' : '' ?>><?= $mark ?></a><?php else: ?><?= $mark ?><?php endif; ?></li>
+        <?php endforeach; ?>
+      </ul>
       <?php endforeach; ?>
     </div>
-  </div>
-</section>
-
-<!-- ── Çalışma Süreci ── -->
-<section id="surec" class="section" style="background:var(--bg2)">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>Süreç</span>
-      <h2 data-reveal>Nasıl Çalışıyoruz?</h2>
-      <p data-reveal>Reklam yönetimi sürecimiz şeffaf, hızlı ve sonuç odaklıdır.</p>
-    </div>
-    <div class="process-grid">
-      <div class="process-step" data-reveal>
-        <div class="process-num">01</div>
-        <h3>Ücretsiz Ön Görüşme</h3>
-        <p>İşletmenizi, hedeflerinizi ve mevcut reklam durumunuzu analiz ediyoruz. İlk görüşme tamamen ücretsiz.</p>
-      </div>
-      <div class="process-step" data-reveal>
-        <div class="process-num">02</div>
-        <h3>Strateji & Planlama</h3>
-        <p>Hedef kitle, bütçe ve kampanya yapısını belirliyoruz. Rakip analizi ve pazar araştırmasıyla sağlam bir strateji oluşturuyoruz.</p>
-      </div>
-      <div class="process-step" data-reveal>
-        <div class="process-num">03</div>
-        <h3>Kampanya Yayını</h3>
-        <p>Reklam materyallerini hazırlıyor, kampanyaları yayına alıyor ve ilk verileri takip ediyoruz.</p>
-      </div>
-      <div class="process-step" data-reveal>
-        <div class="process-num">04</div>
-        <h3>Optimizasyon & Rapor</h3>
-        <p>Haftalık optimizasyon ve aylık detaylı raporlarla kampanyalarınızı sürekli geliştiriyoruz.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── Hakkımda ── -->
-<section id="hakkimda" class="section" style="background:var(--bg)">
-  <div class="container">
-    <div class="about-grid">
-      <div class="about-image" data-reveal>
-        <?php if ($hero_photo): ?>
-          <img src="<?= e($hero_photo) ?>" alt="<?= e($site_name) ?>">
-        <?php else: ?>
-          <div class="about-placeholder">👨‍💻</div>
-        <?php endif; ?>
-      </div>
-      <div class="about-content">
-        <span class="badge badge-accent" data-reveal>Hakkımda</span>
-        <h2 data-reveal>Merhaba, Ben <?= e($site_name) ?></h2>
-        <p data-reveal><?= nl2br(e($cfg['about_text'] ?? '')) ?></p>
-        <?php if ($skills): ?>
-        <div class="skills-list" data-reveal>
-          <?php foreach ($skills as $skill): ?>
-            <span class="skill-tag"><?= e($skill) ?></span>
-          <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
-        <a href="#iletisim" class="btn btn-primary" data-reveal>İletişime Geç</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── Vakalar (admin > Referanslar) ── -->
-<?php if ($cases): ?>
-<section id="vakalar" class="section" style="background:var(--bg2)">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>Vakalar</span>
-      <h2 data-reveal>Yapılan İş ve Sonucu</h2>
-    </div>
+    <?php endif; ?>
+    <?php if ($cases): ?>
     <div class="cases-grid">
       <?php foreach ($cases as $c): ?>
-      <article class="case-card" data-reveal>
+      <article>
         <?php if ($c['image']): ?><img src="<?= e($c['image']) ?>" alt="<?= e($c['client']) ?> reklam sonuçları" loading="lazy"><?php endif; ?>
         <h3><?= e($c['client']) ?></h3>
-        <p class="case-meta"><?= e(implode(' · ', array_filter([$c['sector'], $c['period']]))) ?></p>
+        <?php if ($meta = implode(', ', array_filter([$c['sector'], $c['period']]))): ?><p class="case-meta"><?= e($meta) ?></p><?php endif; ?>
         <?php if ($c['result']): ?><p class="case-result"><?= e($c['result']) ?></p><?php endif; ?>
         <?php if ($c['before']): ?><p><strong>Başlangıç:</strong> <?= e($c['before']) ?></p><?php endif; ?>
         <?php if ($c['work']): ?><p><strong>Yapılanlar:</strong> <?= e($c['work']) ?></p><?php endif; ?>
       </article>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
+    <?php if ($testimonials): ?>
+    <div class="quotes">
+      <?php foreach ($testimonials as $r): ?>
+      <figure>
+        <blockquote><?= e($r['text']) ?></blockquote>
+        <figcaption>
+          <?php if ($r['image']): ?><img src="<?= e($r['image']) ?>" alt="" width="44" height="44" loading="lazy"><?php endif; ?>
+          <span><strong><?= e($r['name']) ?></strong><?php if ($r['role'] || $r['link']): ?><br><?php if ($r['link']): ?><a href="<?= e($r['link']) ?>" class="text-link" target="_blank" rel="noopener nofollow"><?= e($r['role'] ?: $r['link']) ?></a><?php else: ?><?= e($r['role']) ?><?php endif; ?><?php endif; ?></span>
+        </figcaption>
+      </figure>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
   </div>
 </section>
 <?php endif; ?>
 
-<!-- ── Müşteri yorumları (admin > Referanslar) ── -->
-<?php if ($testimonials): ?>
-<section id="referanslar" class="section" style="background:var(--bg2)">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>Referanslar</span>
-      <h2 data-reveal>Müşterilerim Ne Diyor?</h2>
-    </div>
-    <div class="testimonials-grid">
-      <?php foreach ($testimonials as $r): ?>
-      <div class="testimonial-card" data-reveal>
-        <p><?= e($r['text']) ?></p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar"><?php if ($r['image']): ?><img src="<?= e($r['image']) ?>" alt=""><?php else: ?><?= e(mb_substr($r['name'], 0, 1)) ?><?php endif; ?></div>
-          <div>
-            <strong><?= e($r['name']) ?></strong>
-            <span><?php if ($r['link']): ?><a href="<?= e($r['link']) ?>" target="_blank" rel="noopener nofollow"><?= e($r['role'] ?: $r['link']) ?></a><?php else: ?><?= e($r['role']) ?><?php endif; ?></span>
-          </div>
-        </div>
-      </div>
-      <?php endforeach; ?>
-    </div>
+<!-- ── Hakkımda ── -->
+<section id="hakkimda" class="section">
+  <div class="container about-text">
+    <h2>Hakkımda</h2>
+    <p><?= nl2br(e($cfg['about_text'] ?? '')) ?></p>
   </div>
 </section>
-<?php endif; ?>
 
 <!-- ── Blog ── -->
 <?php if ($posts): ?>
-<section id="blog" class="section">
+<section id="blog" class="section section-line">
   <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>Blog</span>
-      <h2 data-reveal>Son Yazılar</h2>
-      <p data-reveal>Facebook & Instagram reklamcılığı, Meta Ads stratejileri ve dijital pazarlama hakkında pratik içgörüler.</p>
+    <div class="blog-head">
+      <h2>Son yazılar</h2>
+      <a href="/blog.php" class="text-link">Tüm yazılar</a>
     </div>
-    <div class="blog-grid">
+    <ul class="blog-columns">
       <?php foreach ($posts as $p): ?>
-      <article class="blog-card" data-reveal>
-        <a href="/blog/<?= e($p['slug']) ?>">
-          <div class="blog-card-img">
-            <?php if ($p['cover_image']): ?>
-              <img src="<?= e($p['cover_image']) ?>" alt="<?= e($p['title']) ?>" loading="lazy">
-            <?php else: ?>
-              <div class="blog-card-img-placeholder">📝</div>
-            <?php endif; ?>
-          </div>
-        </a>
-        <div class="blog-card-body">
-          <div class="blog-card-meta">
-            <span class="badge badge-accent"><?= e($p['category']) ?></span>
-            <time><?= format_date($p['created_at']) ?></time>
-          </div>
-          <a href="/blog/<?= e($p['slug']) ?>"><h3><?= e($p['title']) ?></h3></a>
-          <p><?= e($p['excerpt'] ?? '') ?></p>
-          <div class="blog-card-footer">
-            <a href="/blog/<?= e($p['slug']) ?>" class="read-more">Okumaya Devam →</a>
-          </div>
-        </div>
-      </article>
+      <li>
+        <time class="post-list-meta" datetime="<?= e(substr($p['created_at'], 0, 10)) ?>"><?= format_date($p['created_at']) ?></time>
+        <h3><a href="/blog/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></h3>
+      </li>
       <?php endforeach; ?>
-    </div>
-    <div style="text-align:center;margin-top:2.5rem" data-reveal>
-      <a href="/blog.php" class="btn btn-outline">Tüm Yazıları Gör</a>
-    </div>
+    </ul>
   </div>
 </section>
 <?php endif; ?>
 
-<!-- ── SSS ── -->
-<section id="sss" class="section">
-  <div class="container">
-    <div class="section-header">
-      <span class="badge badge-accent" data-reveal>SSS</span>
-      <h2 data-reveal>Sık Sorulan Sorular</h2>
-      <p data-reveal>Aklınızdaki soruların cevapları burada.</p>
-    </div>
-    <div class="faq-list" data-reveal>
-      <div class="faq-item">
-        <button class="faq-q">Minimum reklam bütçesi ne kadar olmalı?</button>
-        <div class="faq-a"><p>Facebook ve Instagram reklamları için işe yarar sonuçlar alabilmek adına aylık minimum 3.000–5.000 ₺ reklam bütçesi öneriyorum. E-ticaret işletmeleri için bu rakam biraz daha yüksek olabilir. Bütçeyi hedef, sektör ve rekabete göre birlikte belirleyebiliriz.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">İlk sonuçları ne zaman görürüm?</button>
-        <div class="faq-a"><p>Meta algoritması yeni kampanyalarda öğrenme sürecine ihtiyaç duyar. İlk 2 hafta veri toplama dönemidir. Genellikle ilk ayın sonunda net bir tablo ortaya çıkar ve 2-3. aydan itibaren kampanyalar tam verimde çalışmaya başlar.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Reklam yönetim ücreti nasıl belirleniyor?</button>
-        <div class="faq-a"><p>Ücret; reklam bütçenize, kampanya sayısına ve hizmet kapsamına göre değişir. Aylık sabit yönetim ücreti modeli uyguluyorum. Kesin fiyat için ücretsiz ön görüşme talep edebilirsiniz.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Mevcut reklam hesabımı devredebilir miyim?</button>
-        <div class="faq-a"><p>Evet, mevcut Business Manager hesabınıza ortak erişim alarak çalışabiliriz. Böylece tüm geçmiş veriler ve piksel birikimi korunmuş olur. Hesabınız her zaman sizin kontrolünüzde kalır.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Hangi sektörlerde deneyiminiz var?</button>
-        <div class="faq-a"><p>E-ticaret, güzellik & estetik, eğitim, gayrimenkul, restoran & kafe ve hizmet sektörlerinde deneyimim bulunuyor. Her sektörün dinamiği farklı olduğundan sektöre özel strateji oluşturuyorum.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Sözleşme süresi var mı?</button>
-        <div class="faq-a"><p>Minimum 3 aylık çalışma öneriyorum çünkü Meta algoritmasının öğrenme süreci zaman alıyor. Ancak uzun vadeli taahhüt zorunluluğu yoktur. Her ay açık iletişimle devam ediyoruz.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ── İletişim ── -->
-<section id="iletisim" class="section" style="background:var(--bg2)">
+<section id="iletisim" class="section section-alt">
   <div class="container">
     <div class="section-header">
-      <span class="badge badge-accent" data-reveal>İletişim</span>
-      <h2 data-reveal>Reklam Danışmanlığı İçin İletişime Geçin</h2>
-      <p data-reveal>Facebook ve Instagram reklamlarınız için ücretsiz ön görüşme talep edin. Hemen iletişime geçelim.</p>
+      <h2>İletişim</h2>
+      <p>Kısaca anlatın, ücretsiz bir ön görüşme için size döneyim.</p>
     </div>
-    <div class="contact-grid" data-reveal>
+    <div class="contact-grid">
       <div class="contact-info">
         <?php if ($cfg['site_email'] ?? ''): ?>
         <div class="contact-item">
-          <div class="contact-icon">✉️</div>
-          <div><strong>E-posta</strong><br><a href="mailto:<?= e($cfg['site_email']) ?>"><?= e($cfg['site_email']) ?></a></div>
+          <div><strong>E-posta</strong><a href="mailto:<?= e($cfg['site_email']) ?>"><?= e($cfg['site_email']) ?></a></div>
         </div>
         <?php endif; ?>
         <?php if ($cfg['phone'] ?? ''): ?>
         <div class="contact-item">
-          <div class="contact-icon">📞</div>
-          <div><strong>Telefon</strong><br><a href="tel:<?= e(preg_replace('/\s/', '', $cfg['phone'])) ?>"><?= e($cfg['phone']) ?></a></div>
+          <div><strong>Telefon</strong><a href="tel:<?= e(preg_replace('/\s/', '', $cfg['phone'])) ?>"><?= e($cfg['phone']) ?></a></div>
         </div>
         <?php endif; ?>
         <?php if ($cfg['whatsapp'] ?? ''): ?>
         <div class="contact-item">
-          <div class="contact-icon">💬</div>
-          <div><strong>WhatsApp</strong><br><a href="https://wa.me/<?= e(preg_replace('/[^0-9]/', '', $cfg['whatsapp'])) ?>" target="_blank" rel="noopener">Mesaj Gönder</a></div>
+          <div><strong>WhatsApp</strong><a href="https://wa.me/<?= e(preg_replace('/[^0-9]/', '', $cfg['whatsapp'])) ?>" target="_blank" rel="noopener">Mesaj gönder</a></div>
         </div>
         <?php endif; ?>
         <div class="contact-item">
-          <div class="contact-icon">📍</div>
-          <div><strong>Konum</strong><br><?= e($cfg['address'] ?? 'İstanbul, Türkiye') ?></div>
+          <div><strong>Konum</strong><?= e($cfg['address'] ?? 'İstanbul, Türkiye') ?></div>
         </div>
         <div class="contact-item">
-          <div class="contact-icon">🕐</div>
-          <div><strong>Çalışma Saatleri</strong><br>Hafta içi 09:00 – 18:00</div>
+          <div><strong>Çalışma saatleri</strong>Hafta içi 09:00 – 18:00</div>
         </div>
         <div class="contact-social">
           <?php if ($cfg['linkedin']  ?? ''): ?><a href="<?= e($cfg['linkedin'])  ?>" class="social-link" target="_blank" rel="noopener" aria-label="LinkedIn">in</a><?php endif; ?>
@@ -437,16 +248,22 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="/" class="nav-logo" style="font-size:1.25rem">AK<span>.</span></a>
+        <a href="/" class="nav-logo"><?= e($site_name) ?></a>
         <p><?= e($site_desc) ?></p>
       </div>
       <div class="footer-col">
-        <h4>Hızlı Linkler</h4>
+        <h4>Sayfalar</h4>
         <ul>
           <li><a href="#anasayfa">Anasayfa</a></li>
+          <?php if (has_references()): ?><li><a href="#referanslar">Referanslar</a></li><?php endif; ?>
           <li><a href="#hakkimda">Hakkımda</a></li>
-          <li><a href="#hizmetler">Hizmetler</a></li>
           <li><a href="/blog.php">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hizmetler</h4>
+        <ul>
+          <?php foreach (require __DIR__ . '/services.php' as $slug => $s): ?><li><a href="/hizmetler/<?= e($slug) ?>"><?= e($s['name']) ?></a></li><?php endforeach; ?>
         </ul>
       </div>
       <div class="footer-col">
@@ -472,6 +289,6 @@ $skills = array_filter(array_map('trim', explode(',', $cfg['skills'] ?? '')));
 </footer>
 
 <?= whatsapp_float($cfg) ?>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

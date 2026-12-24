@@ -16,12 +16,12 @@ $title = $titles[$page];
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($title) ?> — <?= e($site_name) ?></title>
   <link rel="canonical" href="<?= SITE_URL ?>/<?= e($page) ?>">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#fbf9f5">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -35,12 +35,12 @@ $title = $titles[$page];
 <header id="header">
   <div class="container">
     <nav class="nav-inner">
-      <a href="/" class="nav-logo">AK<span>.</span></a>
+      <a href="/" class="nav-logo"><?= e($site_name) ?></a>
       <ul class="nav-links">
         <li><a href="/">Anasayfa</a></li>
         <li><a href="/blog.php">Blog</a></li>
       </ul>
-      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime Geç</a>
+      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime geç</a>
       <button class="hamburger" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
     </nav>
   </div>
@@ -129,6 +129,6 @@ $title = $titles[$page];
 </footer>
 
 <?= whatsapp_float($cfg) ?>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

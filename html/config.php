@@ -86,9 +86,36 @@ const LEAD_BUDGETS = [
 ];
 
 // settings tablosunda JSON olarak tutulan liste (vakalar, yorumlar)
+// Admin > Referanslar hiç kaydedilmediyse gösterilen marka logoları. İlk kayıttan sonra veritabanı geçerlidir.
+const LOGOS_DEFAULT = [
+    ['name' => 'Olbia Wedding', 'link' => '', 'image' => '/img/brands/olbia.png', 'approved' => true],
+    ['name' => 'Tunç Wedding', 'link' => '', 'image' => '/img/brands/tunc-wedding.png', 'approved' => true],
+    ['name' => 'Pudra Davet Evi', 'link' => '', 'image' => '/img/brands/pudra-davet-evi.png', 'approved' => true],
+    ['name' => 'The Cool Bride', 'link' => '', 'image' => '/img/brands/cool-bride.png', 'approved' => true],
+    ['name' => 'Çocuk Fotoğrafhanesi', 'link' => '', 'image' => '/img/brands/cocuk-fotografhanesi.png', 'approved' => true],
+    ['name' => 'Uğur Demir Photography', 'link' => '', 'image' => '/img/brands/ugur-demir.png', 'approved' => true],
+    ['name' => 'Masalgibi', 'link' => '', 'image' => '/img/brands/masalgibi.png', 'approved' => true],
+    ['name' => 'Design Factory', 'link' => '', 'image' => '/img/brands/design-factory.png', 'approved' => true],
+    ['name' => 'Gizem Yolcu Studio', 'link' => '', 'image' => '/img/brands/gizem-yolcu.png', 'approved' => true],
+    ['name' => 'Nostalji Dükkan', 'link' => '', 'image' => '/img/brands/nostalji-dukkan.png', 'approved' => true],
+    ['name' => 'Fotoğraf Evim', 'link' => '', 'image' => '/img/brands/fotograf-evim.png', 'approved' => true],
+    ['name' => 'Fotoğraf Evim Baby Studio', 'link' => '', 'image' => '/img/brands/fotografevim.png', 'approved' => true],
+];
+
 function json_setting(string $key): array {
-    $v = json_decode(get_setting($key, '[]'), true);
+    $raw = get_setting($key);
+    if ($raw === '') return $key === 'logos' ? LOGOS_DEFAULT : [];
+    $v = json_decode($raw, true);
     return is_array($v) ? $v : [];
+}
+
+// Sitede yalnızca yayın izni işaretli kayıtlar gösterilir
+function approved_references(string $key): array {
+    return array_filter(json_setting($key), fn($r) => !empty($r['approved']));
+}
+
+function has_references(): bool {
+    return approved_references('logos') || approved_references('cases') || approved_references('testimonials');
 }
 
 function whatsapp_url(array $cfg, string $text): string {
@@ -98,7 +125,7 @@ function whatsapp_url(array $cfg, string $text): string {
 
 function whatsapp_float(array $cfg): string {
     $url = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiyorum.');
-    return $url ? '<a href="' . e($url) . '" class="wa-float" data-location="float" target="_blank" rel="noopener">💬 WhatsApp</a>' : '';
+    return $url ? '<a href="' . e($url) . '" class="wa-float" data-location="float" target="_blank" rel="noopener">WhatsApp</a>' : '';
 }
 
 function legal_links(): string {

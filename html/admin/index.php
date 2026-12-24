@@ -27,11 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin — Dashboard</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#080810">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=2">
+  <link rel="stylesheet" href="/css/style.css?v=22">
 </head>
 <body class="admin-body">
 

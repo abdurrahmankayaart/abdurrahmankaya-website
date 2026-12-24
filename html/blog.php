@@ -53,12 +53,12 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
   <meta name="twitter:title"       content="Blog — Facebook & Meta Reklam Danışmanlığı | <?= e($site_name) ?>">
   <meta name="twitter:description" content="Facebook reklamcılığı, Meta Ads optimizasyonu ve dijital pazarlama hakkında pratik rehberler.">
   <?php if ($cfg['hero_photo'] ?? ''): ?><meta name="twitter:image" content="<?= SITE_URL . e($cfg['hero_photo']) ?>"><?php endif; ?>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#fbf9f5">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -66,22 +66,22 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
 <div class="mobile-menu">
   <button class="mobile-close">✕</button>
   <a href="/">Anasayfa</a>
+  <?php if (has_references()): ?><a href="/#referanslar">Referanslar</a><?php endif; ?>
   <a href="/#hakkimda">Hakkımda</a>
-  <a href="/#hizmetler">Hizmetler</a>
   <a href="/blog.php" class="active">Blog</a>
 </div>
 
 <header id="header" role="banner">
   <div class="container">
     <nav class="nav-inner">
-      <a href="/" class="nav-logo">AK<span>.</span></a>
+      <a href="/" class="nav-logo"><?= e($site_name) ?></a>
       <ul class="nav-links">
         <li><a href="/">Anasayfa</a></li>
+        <?php if (has_references()): ?><li><a href="/#referanslar">Referanslar</a></li><?php endif; ?>
         <li><a href="/#hakkimda">Hakkımda</a></li>
-        <li><a href="/#hizmetler">Hizmetler</a></li>
         <li><a href="/blog.php" class="active">Blog</a></li>
       </ul>
-      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime Geç</a>
+      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime geç</a>
       <button class="hamburger"><span></span><span></span><span></span></button>
     </nav>
   </div>
@@ -90,8 +90,7 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
 <main>
   <div class="blog-hero">
     <div class="container">
-      <span class="badge badge-accent">Blog</span>
-      <h1 style="margin-top:.75rem">Facebook & Meta Reklam Blogu</h1>
+      <h1>Facebook & Meta Reklam Blogu</h1>
       <p>Meta Ads, Facebook reklamcılığı ve dijital pazarlama üzerine pratik rehberler.</p>
     </div>
   </div>
@@ -108,33 +107,7 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
       <?php endif; ?>
 
       <?php if ($posts): ?>
-      <div class="blog-grid">
-        <?php foreach ($posts as $p): ?>
-        <article class="blog-card" data-reveal>
-          <a href="/blog/<?= e($p['slug']) ?>">
-            <div class="blog-card-img">
-              <?php if ($p['cover_image']): ?>
-                <img src="<?= e($p['cover_image']) ?>" alt="<?= e($p['title']) ?>" loading="lazy">
-              <?php else: ?>
-                <div class="blog-card-img-placeholder">📝</div>
-              <?php endif; ?>
-            </div>
-          </a>
-          <div class="blog-card-body">
-            <div class="blog-card-meta">
-              <span class="badge badge-accent"><?= e($p['category']) ?></span>
-              <time><?= format_date($p['created_at']) ?></time>
-            </div>
-            <a href="/blog/<?= e($p['slug']) ?>"><h3><?= e($p['title']) ?></h3></a>
-            <p><?= e($p['excerpt'] ?? '') ?></p>
-            <div class="blog-card-footer">
-              <a href="/blog/<?= e($p['slug']) ?>" class="read-more">Okumaya Devam →</a>
-              <span class="read-time"><?= read_time($p['content'] ?? '') ?> dk</span>
-            </div>
-          </div>
-        </article>
-        <?php endforeach; ?>
-      </div>
+      <?php include __DIR__ . '/post_list.php'; ?>
 
       <?php if ($pages > 1): ?>
       <div class="pagination">
@@ -161,12 +134,12 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
     <div class="footer-bottom">
       <p>© <?= date('Y') ?> <?= e($site_name) ?>. Tüm hakları saklıdır.</p>
       <?= legal_links() ?>
-      <a href="/" style="color:var(--dim);font-size:.875rem">← Ana Sayfaya Dön</a>
+      <a href="/" style="color:var(--dim);font-size:.875rem">Ana sayfaya dön</a>
     </div>
   </div>
 </footer>
 
 <?= whatsapp_float($cfg) ?>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

@@ -57,12 +57,12 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
   if ($tags) $ldJson['keywords'] = implode(', ', $tags);
   ?>
   <script type="application/ld+json"><?= json_encode($ldJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#fbf9f5">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -76,12 +76,12 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
 <header id="header">
   <div class="container">
     <nav class="nav-inner">
-      <a href="/" class="nav-logo">AK<span>.</span></a>
+      <a href="/" class="nav-logo"><?= e($site_name) ?></a>
       <ul class="nav-links">
         <li><a href="/">Anasayfa</a></li>
         <li><a href="/blog.php" class="active">Blog</a></li>
       </ul>
-      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime Geç</a>
+      <a href="/#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime geç</a>
       <button class="hamburger"><span></span><span></span><span></span></button>
     </nav>
   </div>
@@ -123,31 +123,13 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
     <?php endif; ?>
 
     <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border)">
-      <a href="/blog.php" class="btn btn-ghost">← Blog'a Dön</a>
+      <a href="/blog.php" class="btn btn-ghost">Tüm yazılar</a>
     </div>
 
     <?php if ($related): ?>
     <div style="margin-top:4rem">
-      <h2 style="margin-bottom:1.5rem;font-size:1.25rem">İlgili Yazılar</h2>
-      <div class="blog-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
-        <?php foreach ($related as $r): ?>
-        <article class="blog-card">
-          <a href="/blog/<?= e($r['slug']) ?>">
-            <div class="blog-card-img">
-              <?php if ($r['cover_image']): ?>
-                <img src="<?= e($r['cover_image']) ?>" alt="<?= e($r['title']) ?>" loading="lazy">
-              <?php else: ?>
-                <div class="blog-card-img-placeholder" style="min-height:120px">📝</div>
-              <?php endif; ?>
-            </div>
-          </a>
-          <div class="blog-card-body">
-            <span class="badge badge-muted"><?= e($r['category']) ?></span>
-            <a href="/blog/<?= e($r['slug']) ?>"><h3 style="margin-top:.5rem"><?= e($r['title']) ?></h3></a>
-          </div>
-        </article>
-        <?php endforeach; ?>
-      </div>
+      <h2 style="margin-bottom:1.5rem;font-size:1.25rem">İlgili yazılar</h2>
+      <?php $posts = $related; include __DIR__ . '/post_list.php'; ?>
     </div>
     <?php endif; ?>
   </div>
@@ -158,12 +140,12 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
     <div class="footer-bottom">
       <p>© <?= date('Y') ?> <?= e($site_name) ?></p>
       <?= legal_links() ?>
-      <a href="/blog.php" style="color:var(--dim);font-size:.875rem">← Blog'a Dön</a>
+      <a href="/blog.php" style="color:var(--dim);font-size:.875rem">Tüm yazılar</a>
     </div>
   </div>
 </footer>
 
 <?= whatsapp_float($cfg) ?>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

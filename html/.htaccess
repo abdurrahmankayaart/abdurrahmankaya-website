@@ -15,7 +15,7 @@ RewriteEngine On
 RewriteRule ^blog/([a-z0-9-]+)/?$ /post.php?slug=$1 [L,QSA]
 
 # Yalnızca include edilen dosyalar
-RewriteRule ^(services|contact_form)\.php$ - [R=404,L]
+RewriteRule ^(services|contact_form|post_list)\.php$ - [R=404,L]
 
 # Hizmet sayfaları
 RewriteRule ^hizmetler/([a-z0-9-]+)/?$ /hizmet.php?slug=$1 [L]

@@ -4,6 +4,9 @@ require_admin();
 
 // Alan adı => [etiket, tür]. Kayıtlar settings tablosunda JSON olarak durur.
 $forms = [
+    'logos' => ['title' => 'Marka Logoları', 'key_field' => 'name', 'fields' => [
+        'name' => ['Marka adı', 'text'], 'link' => ['Marka sitesi / Instagram (https://, isteğe bağlı)', 'url'],
+    ]],
     'cases' => ['title' => 'Vaka Çalışmaları', 'key_field' => 'client', 'fields' => [
         'client' => ['Müşteri / marka adı', 'text'], 'sector' => ['Sektör', 'text'],
         'period' => ['Dönem (ör. Mart–Mayıs 2026)', 'text'], 'result' => ['Ana sonuç (ör. ROAS 2,1 → 4,3)', 'text'],
@@ -59,10 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Referanslar — Admin</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
 </head>
 <body class="admin-body">
 <div class="admin-layout">
@@ -89,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <?php endforeach; ?>
         <div class="form-group">
-          <label for="<?= "$type-$i-image" ?>"><?= $type === 'cases' ? 'Sonuç ekran görüntüsü' : 'Kişi fotoğrafı' ?></label>
+          <label for="<?= "$type-$i-image" ?>"><?= ['logos' => 'Logo (tercihen şeffaf PNG)', 'cases' => 'Sonuç ekran görüntüsü', 'testimonials' => 'Kişi fotoğrafı'][$type] ?></label>
           <?php if ($row['image'] ?? ''): ?><img src="<?= e($row['image']) ?>" alt="" style="max-height:80px;margin-bottom:.5rem"><?php endif; ?>
           <input id="<?= "$type-$i-image" ?>" type="file" name="image[<?= $i ?>]" accept="image/jpeg,image/png,image/webp">
         </div>
@@ -101,6 +104,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endforeach; ?>
   </main>
 </div>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

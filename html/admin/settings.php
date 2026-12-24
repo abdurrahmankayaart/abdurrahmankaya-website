@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['hero_photo_file'])) 
 
 // Ayarları kaydet
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file'])) {
-    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','hero_subtitle','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user','smtp_pass'];
+    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user','smtp_pass'];
     try {
         $stmt = db()->prepare("INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=?");
         foreach ($fields as $f) {
@@ -65,11 +65,11 @@ $cfg = get_all_settings();
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Site Ayarları — Admin</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#080810">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=2">
+  <link rel="stylesheet" href="/css/style.css?v=22">
 </head>
 <body class="admin-body">
 
@@ -140,10 +140,6 @@ $cfg = get_all_settings();
           <div class="form-group">
             <label>Vaat cümlesi (başlığın altında)</label>
             <input type="text" name="hero_promise" class="form-control" value="<?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?>">
-          </div>
-          <div class="form-group">
-            <label>Alt Başlık / Açıklama</label>
-            <textarea name="hero_subtitle" class="form-control" rows="3"><?= e($cfg['hero_subtitle'] ?? '') ?></textarea>
           </div>
         </div>
 

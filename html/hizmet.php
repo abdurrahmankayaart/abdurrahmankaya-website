@@ -35,12 +35,12 @@ $ld = [
   <?php if ($cfg['hero_photo'] ?? ''): ?><meta property="og:image" content="<?= SITE_URL . e($cfg['hero_photo']) ?>"><?php endif; ?>
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#fbf9f5">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#111a28">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=22">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -48,23 +48,23 @@ $ld = [
 <div class="mobile-menu" role="dialog" aria-label="Navigasyon menüsü">
   <button class="mobile-close" aria-label="Kapat">✕</button>
   <a href="/">Anasayfa</a>
+  <?php if (has_references()): ?><a href="/#referanslar">Referanslar</a><?php endif; ?>
   <a href="/#hakkimda">Hakkımda</a>
-  <a href="/#hizmetler">Hizmetler</a>
   <a href="/blog.php">Blog</a>
-  <a href="#iletisim" class="btn btn-primary" style="margin-top:.5rem;justify-content:center">İletişime Geç</a>
+  <a href="#iletisim" class="btn btn-primary" style="margin-top:.5rem;justify-content:center">İletişime geç</a>
 </div>
 
 <header id="header">
   <div class="container">
     <nav class="nav-inner" aria-label="Ana navigasyon">
-      <a href="/" class="nav-logo">AK<span>.</span></a>
+      <a href="/" class="nav-logo"><?= e($site_name) ?></a>
       <ul class="nav-links">
         <li><a href="/">Anasayfa</a></li>
+        <?php if (has_references()): ?><li><a href="/#referanslar">Referanslar</a></li><?php endif; ?>
         <li><a href="/#hakkimda">Hakkımda</a></li>
-        <li><a href="/#hizmetler" class="active">Hizmetler</a></li>
         <li><a href="/blog.php">Blog</a></li>
       </ul>
-      <a href="#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime Geç</a>
+      <a href="#iletisim" class="btn btn-primary btn-sm nav-cta">İletişime geç</a>
       <button class="hamburger" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
     </nav>
   </div>
@@ -73,12 +73,12 @@ $ld = [
 <main>
   <section id="hizmet" class="post-hero">
     <div class="container service-page">
-      <nav class="breadcrumb" aria-label="Sayfa yolu"><a href="/">Anasayfa</a> / <a href="/#hizmetler">Hizmetler</a> / <span aria-current="page"><?= e($s['name']) ?></span></nav>
+      <nav class="breadcrumb" aria-label="Sayfa yolu"><a href="/">Anasayfa</a> / <span aria-current="page"><?= e($s['name']) ?></span></nav>
       <h1 class="post-title"><?= e($s['title']) ?></h1>
       <p class="post-excerpt"><?= e($s['lead']) ?></p>
       <div class="hero-actions">
-        <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz Ön Görüşme Al</a>
-        <?php if ($wa): ?><a href="<?= e($wa) ?>" class="btn btn-outline btn-lg" target="_blank" rel="noopener">WhatsApp'tan Yaz</a><?php endif; ?>
+        <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz ön görüşme al</a>
+        <?php if ($wa): ?><a href="<?= e($wa) ?>" class="text-link" target="_blank" rel="noopener">WhatsApp'tan yaz</a><?php endif; ?>
       </div>
     </div>
   </section>
@@ -96,9 +96,6 @@ $ld = [
       <h2>Nasıl başlıyoruz?</h2>
       <p>Önce işletmenizi, hedefinizi ve mevcut reklam durumunuzu konuştuğumuz ücretsiz bir ön görüşme yapıyoruz. Size uygunsa kapsamı ve sabit aylık ücreti netleştiriyoruz. En az 3 ay çalışmayı öneriyorum, çünkü Meta'nın öğrenme süreci zaman alıyor; uzun vadeli taahhüt zorunluluğu yok.</p>
 
-      <h2>Sık sorulan sorular</h2>
-      <?php foreach ($s['faq'] as $q => $a): ?><h3><?= e($q) ?></h3><p><?= e($a) ?></p><?php endforeach; ?>
-
       <h2>Diğer hizmetler</h2>
       <ul>
         <?php foreach ($services as $slug => $o): if ($slug === $service) continue; ?><li><a href="/hizmetler/<?= e($slug) ?>"><?= e($o['name']) ?></a></li><?php endforeach; ?>
@@ -109,7 +106,7 @@ $ld = [
   <section id="iletisim" class="section" style="background:var(--bg2)">
     <div class="container service-page">
       <div class="section-header">
-        <h2>Ücretsiz Ön Görüşme</h2>
+        <h2>Ücretsiz ön görüşme</h2>
         <p>Kısaca anlatın, size nasıl yardımcı olabileceğimi konuşalım.</p>
       </div>
       <?php include __DIR__ . '/contact_form.php'; ?>
@@ -127,6 +124,6 @@ $ld = [
 </footer>
 
 <?= whatsapp_float($cfg) ?>
-<script src="/js/main.js?v=3"></script>
+<script src="/js/main.js?v=5"></script>
 </body>
 </html>

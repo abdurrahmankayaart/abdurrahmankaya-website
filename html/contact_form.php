@@ -36,7 +36,7 @@
           <label for="cf-message">Mesajınız *</label>
           <textarea id="cf-message" name="message" class="form-control" rows="4" required maxlength="5000" placeholder="Ne satıyorsunuz, reklamdan ne bekliyorsunuz?"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary btn-lg" id="cf-submit">Ücretsiz Ön Görüşme İste</button>
+        <button type="submit" class="btn btn-primary btn-lg" id="cf-submit">Ücretsiz ön görüşme iste</button>
         <p class="form-notice">Gönderdiğiniz bilgiler talebinizi yanıtlamak için işlenir. Ayrıntılar: <a href="/kvkk">KVKK Aydınlatma Metni</a></p>
         <div id="cf-result" role="status" style="margin-top:1rem;display:none"></div>
       </form>
