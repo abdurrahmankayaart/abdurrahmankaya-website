@@ -252,9 +252,37 @@ function csrf_verify(): void {
     }
 }
 
+// Panelden belirlenen şifre sunucudakinin yerine geçer. Sunucudaki şifre sonradan değiştirilirse
+// geçersiz olur; şifre unutulursa ADMIN_PASSWORD_HASH yenilenerek panele girilir.
+function admin_env_id(): string {
+    return hash('sha256', getenv('ADMIN_PASSWORD_HASH') . '|' . getenv('ADMIN_PASSWORD'));
+}
+
+function admin_own_password(): ?array {
+    $own = json_decode(get_setting('admin_password'), true);
+    return is_array($own) && !empty($own['hash']) && ($own['env'] ?? '') === admin_env_id() ? $own : null;
+}
+
+function set_admin_password(string $password): void {
+    $json = json_encode(['hash' => password_hash($password, PASSWORD_DEFAULT), 'env' => admin_env_id()], JSON_THROW_ON_ERROR);
+    db()->prepare("INSERT INTO settings (`key`,`value`) VALUES ('admin_password',?) ON DUPLICATE KEY UPDATE `value`=?")->execute([$json, $json]);
+}
+
+// Şifre değişince değişir; eski şifreyle açılmış oturumlar böylece kapanır.
+function admin_password_id(): string {
+    return hash('sha256', admin_env_id() . '|' . (admin_own_password()['hash'] ?? ''));
+}
+
+function start_admin_session(): void {
+    session_regenerate_id(true);
+    $_SESSION['admin']      = admin_password_id();
+    $_SESSION['admin_time'] = time();
+}
+
 // ADMIN_PASSWORD_HASH: base64(password_hash(...)). Yoksa ADMIN_PASSWORD kullanılır.
 // İkisi de yoksa veya şifre 12 karakterden kısaysa giriş kapalıdır.
 function admin_password_hash(): ?string {
+    if ($own = admin_own_password()) return $own['hash'];
     $hash = base64_decode((string)getenv('ADMIN_PASSWORD_HASH'), true);
     if ($hash && password_get_info($hash)['algo']) return $hash;
     $plain = (string)getenv('ADMIN_PASSWORD');
@@ -287,7 +315,8 @@ function rate_limit(string $bucket, int $max, int $window): bool {
 }
 
 function is_admin(): bool {
-    return !empty($_SESSION['admin']) && time() - (int)($_SESSION['admin_time'] ?? 0) < 12 * 3600;
+    return is_string($_SESSION['admin'] ?? null) && hash_equals(admin_password_id(), $_SESSION['admin'])
+        && time() - (int)($_SESSION['admin_time'] ?? 0) < 12 * 3600;
 }
 
 function require_admin(): void {

@@ -37,8 +37,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['hero_photo_file'])) 
     }
 }
 
+// Admin şifresini değiştir
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['new_password'])) {
+    $current = $_POST['current_password'] ?? '';
+    $new     = $_POST['new_password'];
+    $hash    = admin_password_hash();
+    if (!is_string($current) || !is_string($new) || !$hash) {
+        $error = 'Geçersiz istek.';
+    } elseif (!rate_limit('password', 5, 600)) {
+        $error = 'Çok fazla deneme. 10 dakika bekleyin.';
+    } elseif (!password_verify($current, $hash)) {
+        $error = 'Mevcut şifre hatalı. Şifre değiştirilmedi.';
+    } elseif (mb_strlen($new) < 12 || strlen($new) > 72) { // bcrypt 72 bayttan sonrasını yok sayar
+        $error = 'Yeni şifre 12 ile 72 karakter arasında olmalı. Şifre değiştirilmedi.';
+    } elseif ($new !== ($_POST['new_password2'] ?? '')) {
+        $error = 'Yeni şifreler birbiriyle aynı değil. Şifre değiştirilmedi.';
+    } elseif ($new === $current) {
+        $error = 'Yeni şifre eskisiyle aynı. Farklı bir şifre seçin.';
+    } else {
+        try {
+            set_admin_password($new);
+            start_admin_session();
+            $success = 'Şifreniz değişti. Sonraki girişlerde yeni şifrenizi kullanın.';
+        } catch (Throwable) { $error = 'Şifre kaydedilemedi. Eski şifreniz geçerli.'; }
+    }
+}
+
 // Ayarları kaydet
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file']) && !isset($_POST['new_password'])) {
     $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user'];
     try {
         $stmt = db()->prepare("INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=?");
@@ -258,6 +284,27 @@ $cfg = get_all_settings();
         <button type="submit" class="btn btn-primary">💾 Ayarları Kaydet</button>
       </div>
     </form>
+
+    <div class="editor-wrap" id="sifre" style="margin-top:1.5rem">
+      <h2 style="margin-bottom:.5rem">Şifre Değiştir</h2>
+      <p style="font-size:.875rem;color:var(--dim);margin-bottom:1.25rem">Bu panelin giriş şifresi. En az 12 karakter olmalı. Değiştirince diğer cihazlardaki oturumlar kapanır.</p>
+      <form method="POST" style="max-width:420px">
+        <?= csrf_field() ?>
+        <div class="form-group">
+          <label for="current_password">Mevcut şifre</label>
+          <input type="password" id="current_password" name="current_password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+          <label for="new_password">Yeni şifre</label>
+          <input type="password" id="new_password" name="new_password" class="form-control" autocomplete="new-password" minlength="12" maxlength="72" required>
+        </div>
+        <div class="form-group">
+          <label for="new_password2">Yeni şifre (tekrar)</label>
+          <input type="password" id="new_password2" name="new_password2" class="form-control" autocomplete="new-password" minlength="12" maxlength="72" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Şifreyi değiştir</button>
+      </form>
+    </div>
   </main>
 </div>
 

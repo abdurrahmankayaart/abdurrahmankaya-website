@@ -16,9 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!rate_limit('login', 5, 600)) {
         $error = 'Çok fazla deneme. 10 dakika bekleyin.';
     } elseif (is_string($password) && password_verify($password, $hash)) {
-        session_regenerate_id(true);
-        $_SESSION['admin']      = true;
-        $_SESSION['admin_time'] = time();
+        start_admin_session();
         redirect('/admin/');
     } else {
         $error = 'Hatalı şifre. Tekrar deneyin.';
