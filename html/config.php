@@ -254,11 +254,14 @@ function csrf_verify(): void {
 
 // Panelden belirlenen şifre sunucudakinin yerine geçer. Sunucudaki şifre sonradan değiştirilirse
 // geçersiz olur; şifre unutulursa ADMIN_PASSWORD_HASH yenilenerek panele girilir.
+// Bu özet veritabanına yazılır: ADMIN_PASSWORD_HASH tanımlı değilse kullanılmaz, çünkü düz şifrenin
+// hızlı özeti tahmin edilebilir. Biçimi değişirse panelden belirlenmiş şifreler geçersiz olur.
 function admin_env_id(): string {
     return hash('sha256', getenv('ADMIN_PASSWORD_HASH') . '|' . getenv('ADMIN_PASSWORD'));
 }
 
 function admin_own_password(): ?array {
+    if (!admin_server_hash()) return null;
     $own = json_decode(get_setting('admin_password'), true);
     return is_array($own) && !empty($own['hash']) && ($own['env'] ?? '') === admin_env_id() ? $own : null;
 }
@@ -279,14 +282,14 @@ function start_admin_session(): void {
     $_SESSION['admin_time'] = time();
 }
 
-// ADMIN_PASSWORD_HASH: base64(password_hash(...)). Yoksa ADMIN_PASSWORD kullanılır.
-// İkisi de yoksa veya şifre 12 karakterden kısaysa giriş kapalıdır.
-function admin_password_hash(): ?string {
-    if ($own = admin_own_password()) return $own['hash'];
+// ADMIN_PASSWORD_HASH: base64(password_hash(...)). Yoksa giriş kapalıdır.
+function admin_server_hash(): ?string {
     $hash = base64_decode((string)getenv('ADMIN_PASSWORD_HASH'), true);
-    if ($hash && password_get_info($hash)['algo']) return $hash;
-    $plain = (string)getenv('ADMIN_PASSWORD');
-    return strlen($plain) >= 12 ? password_hash($plain, PASSWORD_DEFAULT) : null;
+    return $hash && password_get_info($hash)['algo'] ? $hash : null;
+}
+
+function admin_password_hash(): ?string {
+    return admin_own_password()['hash'] ?? admin_server_hash();
 }
 
 // Ters proxy gerçek istemci adresini X-Forwarded-For'un sonuna ekler; önceki değerleri istemci uydurabilir.
