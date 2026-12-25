@@ -9,13 +9,15 @@ RewriteEngine On
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set X-XSS-Protection "1; mode=block"
+  Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://www.facebook.com"
 </IfModule>
 
 # Blog post temiz URL: /blog/slug → /post.php?slug=slug
 RewriteRule ^blog/([a-z0-9-]+)/?$ /post.php?slug=$1 [L,QSA]
 
 # Yalnızca include edilen dosyalar
-RewriteRule ^(services|contact_form|post_list)\.php$ - [R=404,L]
+RewriteRule ^(config|services|contact_form|post_list)\.php$ - [R=404,L]
+RewriteRule ^(vendor(/.*)?|composer\.(json|lock))$ - [R=404,L]
 
 # Hizmet sayfaları
 RewriteRule ^hizmetler/([a-z0-9-]+)/?$ /hizmet.php?slug=$1 [L]
@@ -24,7 +26,7 @@ RewriteRule ^hizmetler/([a-z0-9-]+)/?$ /hizmet.php?slug=$1 [L]
 RewriteRule ^(kvkk|cerez-politikasi)/?$ /legal.php?page=$1 [L]
 
 # Uploads koruması
-RewriteRule ^uploads/.*\.(php|phtml|php3)$ - [F,L]
+RewriteRule ^uploads/.*\.(php\d?|phtml|phar|phps|svg|html?)$ - [F,L,NC]
 
 # 404 sayfası
 ErrorDocument 404 /404.php

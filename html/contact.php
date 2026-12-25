@@ -12,16 +12,13 @@ if (!empty($_POST['website'])) {
     echo json_encode(['success' => true]); exit;
 }
 
-// Rate limiting: IP başına 5 dakikada 3 istek
-session_start();
-$now  = time();
-$hits = $_SESSION['contact_hits'] ?? [];
-$hits = array_filter($hits, fn($t) => $now - $t < 300);
-if (count($hits) >= 3) {
+// Rate limiting: IP başına 5 dakikada 5 istek
+if (!rate_limit('contact', 5, 300)) {
     http_response_code(429); echo json_encode(['error' => 'Çok fazla istek. Lütfen birkaç dakika bekleyin.']); exit;
 }
-$hits[] = $now;
-$_SESSION['contact_hits'] = $hits;
+foreach ($_POST as $v) {
+    if (!is_string($v)) { http_response_code(400); echo json_encode(['error' => 'Geçersiz istek.']); exit; }
+}
 
 // Input doğrulama
 $name    = str_replace(["\r", "\n"], '', trim($_POST['name']    ?? ''));

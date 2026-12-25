@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['hero_photo_file'])) 
 
 // Ayarları kaydet
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file'])) {
-    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user','smtp_pass'];
+    $fields = ['site_name','site_title','site_desc','site_email','linkedin','github','twitter','instagram','hero_title','hero_promise','about_text','skills','stat_years','stat_projects','stat_clients','phone','address','whatsapp','ga_id','meta_pixel_id','meta_test_code','smtp_host','smtp_port','smtp_user'];
     try {
         $stmt = db()->prepare("INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=?");
         foreach ($fields as $f) {
@@ -50,6 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['hero_photo_file']))
         $token = trim($_POST['meta_capi_token'] ?? '');
         if (!empty($_POST['meta_capi_token_clear'])) $stmt->execute(['meta_capi_token', '', '']);
         elseif ($token !== '') $stmt->execute(['meta_capi_token', $token, $token]);
+        $smtp_pass = trim($_POST['smtp_pass'] ?? '');
+        if ($smtp_pass !== '') $stmt->execute(['smtp_pass', $smtp_pass, $smtp_pass]);
         $success = 'Ayarlar kaydedildi!';
     } catch (Throwable $e) {
         $error = 'Hata: ' . $e->getMessage();
@@ -246,7 +248,7 @@ $cfg = get_all_settings();
             </div>
             <div class="form-group">
               <label>SMTP Şifre / Uygulama Şifresi</label>
-              <input type="password" name="smtp_pass" class="form-control" value="<?= e($cfg['smtp_pass'] ?? '') ?>" placeholder="••••••••">
+              <input type="password" name="smtp_pass" class="form-control" autocomplete="new-password" placeholder="<?= ($cfg['smtp_pass'] ?? '') ? 'Kayıtlı. Değiştirmek için yeni şifre girin' : '' ?>">
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config.php';
+session_start();
 
 if (is_admin()) {
     redirect('/admin/');
@@ -9,26 +9,19 @@ if (is_admin()) {
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-    // Rate limiting: 10 dakikada 5 başarısız deneme
-    $now     = time();
-    $attempts = $_SESSION['login_attempts'] ?? [];
-    $attempts = array_filter($attempts, fn($t) => $now - $t < 600);
-
-    if (count($attempts) >= 5) {
-        $error = 'Çok fazla başarısız deneme. 10 dakika bekleyin.';
+    $hash     = admin_password_hash();
+    $password = $_POST['password'] ?? '';
+    if (!$hash) {
+        $error = 'Giriş kapalı: sunucuda güçlü bir admin şifresi tanımlı değil.';
+    } elseif (!rate_limit('login', 5, 600)) {
+        $error = 'Çok fazla deneme. 10 dakika bekleyin.';
+    } elseif (is_string($password) && password_verify($password, $hash)) {
+        session_regenerate_id(true);
+        $_SESSION['admin']      = true;
+        $_SESSION['admin_time'] = time();
+        redirect('/admin/');
     } else {
-        $password = $_POST['password'] ?? '';
-        if (hash_equals(ADMIN_PASSWORD, $password)) {
-            session_regenerate_id(true);
-            $_SESSION['admin']      = true;
-            $_SESSION['admin_time'] = $now;
-            unset($_SESSION['login_attempts']);
-            redirect('/admin/');
-        } else {
-            $attempts[] = $now;
-            $_SESSION['login_attempts'] = $attempts;
-            $error = 'Hatalı şifre. Tekrar deneyin. (' . count($attempts) . '/5)';
-        }
+        $error = 'Hatalı şifre. Tekrar deneyin.';
     }
 }
 ?>

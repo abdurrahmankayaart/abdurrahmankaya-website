@@ -5,8 +5,12 @@ define('DB_PORT', getenv('DB_PORT') ?: '3306');
 define('DB_NAME', getenv('DB_NAME') ?: 'aksite');
 define('DB_USER', getenv('DB_USER') ?: 'akuser');
 define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
-define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'https://abdurrahmankaya.com', '/'));
+
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.cookie_secure', str_starts_with(SITE_URL, 'https://') ? '1' : '0');
+ini_set('session.use_strict_mode', '1');
 
 // ── PDO bağlantısı ─────────────────────────────────────
 function db(): PDO {
@@ -217,14 +221,48 @@ function csrf_field(): string {
 
 function csrf_verify(): void {
     $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (!hash_equals(csrf_token(), $token)) {
+    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
         http_response_code(403);
         die('Geçersiz istek (CSRF doğrulaması başarısız).');
     }
 }
 
+// ADMIN_PASSWORD_HASH: base64(password_hash(...)). Yoksa ADMIN_PASSWORD kullanılır.
+// İkisi de yoksa veya şifre 12 karakterden kısaysa giriş kapalıdır.
+function admin_password_hash(): ?string {
+    $hash = base64_decode((string)getenv('ADMIN_PASSWORD_HASH'), true);
+    if ($hash && password_get_info($hash)['algo']) return $hash;
+    $plain = (string)getenv('ADMIN_PASSWORD');
+    return strlen($plain) >= 12 ? password_hash($plain, PASSWORD_DEFAULT) : null;
+}
+
+// Ters proxy gerçek istemci adresini X-Forwarded-For'un sonuna ekler; önceki değerleri istemci uydurabilir.
+function client_ip(): string {
+    $ip = trim((string)strrchr(',' . ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''), ','), ', ');
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : ($_SERVER['REMOTE_ADDR'] ?? '');
+}
+
+// IP başına deneme sınırı. Çerez silmekle sıfırlanmaz. Sınır aşıldıysa false döner.
+function rate_limit(string $bucket, int $max, int $window): bool {
+    $file = sys_get_temp_dir() . '/rl_' . hash('sha256', $bucket . '|' . client_ip());
+    $h = fopen($file, 'c+');
+    if (!$h) return false;
+    flock($h, LOCK_EX);
+    $now  = time();
+    $hits = array_filter(explode(',', (string)stream_get_contents($h)), fn($t) => $now - (int)$t < $window);
+    $ok   = count($hits) < $max;
+    if ($ok) {
+        $hits[] = $now;
+        ftruncate($h, 0);
+        rewind($h);
+        fwrite($h, implode(',', $hits));
+    }
+    fclose($h);
+    return $ok;
+}
+
 function is_admin(): bool {
-    return !empty($_SESSION['admin']);
+    return !empty($_SESSION['admin']) && time() - (int)($_SESSION['admin_time'] ?? 0) < 12 * 3600;
 }
 
 function require_admin(): void {

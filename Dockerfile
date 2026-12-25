@@ -23,11 +23,16 @@ Header always set X-Content-Type-Options "nosniff"\n\
 Header always set X-Frame-Options "SAMEORIGIN"\n\
 Header always set X-XSS-Protection "1; mode=block"' \
     > /etc/apache2/conf-available/site.conf \
+    && printf '<Directory /var/www/html/uploads>\n  php_admin_flag engine off\n  AllowOverride None\n</Directory>\nServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-available/zz-hardening.conf \
+    && a2enconf zz-hardening \
     && a2enconf site
 
 # PHP upload limitleri
 RUN echo "upload_max_filesize=20M\npost_max_size=22M\nmemory_limit=128M" \
     > /usr/local/etc/php/conf.d/uploads.ini
+
+# Hata ayrıntıları ve sürüm ziyaretçiye gösterilmez, yalnızca loga yazılır
+RUN printf 'expose_php=Off\ndisplay_errors=Off\nlog_errors=On\n' > /usr/local/etc/php/conf.d/security.ini
 
 # Kalıcı uploads klasörü (Coolify volume ile mount edilir)
 RUN mkdir -p /var/www/html/uploads && chmod 777 /var/www/html/uploads
