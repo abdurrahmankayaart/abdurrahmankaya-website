@@ -92,19 +92,44 @@ const LEAD_BUDGETS = [
 // settings tablosunda JSON olarak tutulan liste (vakalar, yorumlar)
 // Admin > Referanslar hiç kaydedilmediyse gösterilen marka logoları. İlk kayıttan sonra veritabanı geçerlidir.
 const LOGOS_DEFAULT = [
-    ['name' => 'Olbia Wedding', 'link' => '', 'image' => '/img/brands/olbia.png', 'approved' => true],
-    ['name' => 'Tunç Wedding', 'link' => '', 'image' => '/img/brands/tunc-wedding.png', 'approved' => true],
-    ['name' => 'Pudra Davet Evi', 'link' => '', 'image' => '/img/brands/pudra-davet-evi.png', 'approved' => true],
-    ['name' => 'The Cool Bride', 'link' => '', 'image' => '/img/brands/cool-bride.png', 'approved' => true],
-    ['name' => 'Çocuk Fotoğrafhanesi', 'link' => '', 'image' => '/img/brands/cocuk-fotografhanesi.png', 'approved' => true],
-    ['name' => 'Uğur Demir Photography', 'link' => '', 'image' => '/img/brands/ugur-demir.png', 'approved' => true],
-    ['name' => 'Masalgibi', 'link' => '', 'image' => '/img/brands/masalgibi.png', 'approved' => true],
-    ['name' => 'Design Factory', 'link' => '', 'image' => '/img/brands/design-factory.png', 'approved' => true],
-    ['name' => 'Gizem Yolcu Studio', 'link' => '', 'image' => '/img/brands/gizem-yolcu.png', 'approved' => true],
-    ['name' => 'Nostalji Dükkan', 'link' => '', 'image' => '/img/brands/nostalji-dukkan.png', 'approved' => true],
-    ['name' => 'Fotoğraf Evim', 'link' => '', 'image' => '/img/brands/fotograf-evim.png', 'approved' => true],
-    ['name' => 'Fotoğraf Evim Baby Studio', 'link' => '', 'image' => '/img/brands/fotografevim.png', 'approved' => true],
+    ['name' => 'Olbia Wedding', 'link' => '', 'image' => '/img/brands/olbia.webp', 'approved' => true],
+    ['name' => 'Tunç Wedding', 'link' => '', 'image' => '/img/brands/tunc-wedding.webp', 'approved' => true],
+    ['name' => 'Pudra Davet Evi', 'link' => '', 'image' => '/img/brands/pudra-davet-evi.webp', 'approved' => true],
+    ['name' => 'The Cool Bride', 'link' => '', 'image' => '/img/brands/cool-bride.webp', 'approved' => true],
+    ['name' => 'Çocuk Fotoğrafhanesi', 'link' => '', 'image' => '/img/brands/cocuk-fotografhanesi.webp', 'approved' => true],
+    ['name' => 'Uğur Demir Photography', 'link' => '', 'image' => '/img/brands/ugur-demir.webp', 'approved' => true],
+    ['name' => 'Masalgibi', 'link' => '', 'image' => '/img/brands/masalgibi.webp', 'approved' => true],
+    ['name' => 'Design Factory', 'link' => '', 'image' => '/img/brands/design-factory.webp', 'approved' => true],
+    ['name' => 'Gizem Yolcu Studio', 'link' => '', 'image' => '/img/brands/gizem-yolcu.webp', 'approved' => true],
+    ['name' => 'Nostalji Dükkan', 'link' => '', 'image' => '/img/brands/nostalji-dukkan.webp', 'approved' => true],
+    ['name' => 'Fotoğraf Evim', 'link' => '', 'image' => '/img/brands/fotograf-evim.webp', 'approved' => true],
+    ['name' => 'Fotoğraf Evim Baby Studio', 'link' => '', 'image' => '/img/brands/fotografevim.webp', 'approved' => true],
 ];
+
+// Yüklenen görselin küçük WebP kopyası. İlk istekte üretilir, uploads/ içinde saklanır; üretilemezse orijinal kullanılır.
+function image_url(string $url, int $width): string {
+    if (!preg_match('~^/uploads/([\w-]+)\.(jpe?g|png|webp)$~i', $url, $m) || !function_exists('imagewebp')) return $url;
+    $src   = __DIR__ . $url;
+    $small = "/uploads/{$m[1]}-w{$width}.webp";
+    $dest  = __DIR__ . $small;
+    if (is_file($dest)) return $small;
+    $size = @getimagesize($src);
+    if (!$size || $size[0] <= $width || $size[0] * $size[1] > 40_000_000 || !is_writable(dirname($dest))) return $url;
+    $img = @imagecreatefromstring((string)file_get_contents($src));
+    if (!$img) return $url;
+    // WebP kopyada EXIF kalmaz, telefon fotoğrafının yönü burada uygulanır
+    $orientation = $size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data') ? (@exif_read_data($src)['Orientation'] ?? 1) : 1;
+    $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
+    $w = in_array($orientation, [6, 8], true) ? (int)round($width * $size[0] / $size[1]) : $width;
+    $out = imagecreatetruecolor($w, (int)round($w * $size[1] / $size[0]));
+    imagealphablending($out, false);
+    imagesavealpha($out, true);
+    imagecopyresampled($out, $img, 0, 0, 0, 0, imagesx($out), imagesy($out), $size[0], $size[1]);
+    if ($angle) $out = imagerotate($out, $angle, 0);
+    $tmp = $dest . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (!@imagewebp($out, $tmp, 80) || !@rename($tmp, $dest)) { @unlink($tmp); return $url; }
+    return $small;
+}
 
 function json_setting(string $key): array {
     $raw = get_setting($key);

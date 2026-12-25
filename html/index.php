@@ -65,10 +65,9 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
   <script type="application/ld+json"><?= json_encode($ldBusiness, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
   <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <meta name="theme-color" content="#111a28">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=22">
+  <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=23">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -116,7 +115,7 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
       </dl>
     </div>
     <?php if ($hero_photo): ?>
-    <div class="hero-photo"><img src="<?= e($hero_photo) ?>" alt="<?= e($site_name) ?>, bilgisayar başında çalışırken" width="960" height="1200" fetchpriority="high"></div>
+    <div class="hero-photo"><img src="<?= e(image_url($hero_photo, 960)) ?>" srcset="<?= e(image_url($hero_photo, 640)) ?> 640w, <?= e(image_url($hero_photo, 960)) ?> 960w" sizes="(max-width: 768px) 92vw, 480px" alt="<?= e($site_name) ?>, bilgisayar başında çalışırken" width="960" height="1200" fetchpriority="high"></div>
     <?php endif; ?>
   </div>
 </section>
@@ -134,7 +133,7 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
     <div class="<?= $moving ? 'logo-marquee' : '' ?>"<?php if ($moving): ?> style="--loop: <?= count($logos) * 5 ?>s"<?php endif; ?>>
       <?php foreach ($moving ? [false, true] : [false] as $copy): ?>
       <ul class="logos"<?= $copy ? ' aria-hidden="true"' : '' ?>>
-        <?php foreach ($logos as $l): $mark = $l['image'] ? '<img src="' . e($l['image']) . '" alt="' . ($copy ? '' : e($l['name'])) . '" decoding="async">' : e($l['name']); ?>
+        <?php foreach ($logos as $l): $mark = $l['image'] ? '<img src="' . e(image_url($l['image'], 420)) . '" alt="' . ($copy ? '' : e($l['name'])) . '" decoding="async" fetchpriority="low">' : e($l['name']); ?>
         <li><?php if ($l['link']): ?><a href="<?= e($l['link']) ?>" target="_blank" rel="noopener nofollow"<?= $copy ? ' tabindex="-1"' : '' ?>><?= $mark ?></a><?php else: ?><?= $mark ?><?php endif; ?></li>
         <?php endforeach; ?>
       </ul>
@@ -145,7 +144,7 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
     <div class="cases-grid">
       <?php foreach ($cases as $c): ?>
       <article>
-        <?php if ($c['image']): ?><img src="<?= e($c['image']) ?>" alt="<?= e($c['client']) ?> reklam sonuçları" loading="lazy"><?php endif; ?>
+        <?php if ($c['image']): ?><img src="<?= e(image_url($c['image'], 960)) ?>" alt="<?= e($c['client']) ?> reklam sonuçları" loading="lazy"><?php endif; ?>
         <h3><?= e($c['client']) ?></h3>
         <?php if ($meta = implode(', ', array_filter([$c['sector'], $c['period']]))): ?><p class="case-meta"><?= e($meta) ?></p><?php endif; ?>
         <?php if ($c['result']): ?><p class="case-result"><?= e($c['result']) ?></p><?php endif; ?>
@@ -161,7 +160,7 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
       <figure>
         <blockquote><?= e($r['text']) ?></blockquote>
         <figcaption>
-          <?php if ($r['image']): ?><img src="<?= e($r['image']) ?>" alt="" width="44" height="44" loading="lazy"><?php endif; ?>
+          <?php if ($r['image']): ?><img src="<?= e(image_url($r['image'], 96)) ?>" alt="" width="44" height="44" loading="lazy"><?php endif; ?>
           <span><strong><?= e($r['name']) ?></strong><?php if ($r['role'] || $r['link']): ?><br><?php if ($r['link']): ?><a href="<?= e($r['link']) ?>" class="text-link" target="_blank" rel="noopener nofollow"><?= e($r['role'] ?: $r['link']) ?></a><?php else: ?><?= e($r['role']) ?><?php endif; ?><?php endif; ?></span>
         </figcaption>
       </figure>

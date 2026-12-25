@@ -2,11 +2,12 @@ FROM php:8.2-apache
 
 # Sistem araçları (composer paketleri için git + unzip şart)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip \
+    && apt-get install -y --no-install-recommends git unzip libjpeg62-turbo-dev libpng-dev libwebp-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # PHP eklentileri
-RUN docker-php-ext-install pdo pdo_mysql mysqli
+RUN docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" pdo pdo_mysql mysqli gd exif
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -28,7 +29,7 @@ Header always set X-XSS-Protection "1; mode=block"' \
     && a2enconf site
 
 # PHP upload limitleri
-RUN echo "upload_max_filesize=20M\npost_max_size=22M\nmemory_limit=128M" \
+RUN echo "upload_max_filesize=20M\npost_max_size=22M\nmemory_limit=256M" \
     > /usr/local/etc/php/conf.d/uploads.ini
 
 # Hata ayrıntıları ve sürüm ziyaretçiye gösterilmez, yalnızca loga yazılır

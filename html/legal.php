@@ -18,10 +18,9 @@ $title = $titles[$page];
   <link rel="canonical" href="<?= SITE_URL ?>/<?= e($page) ?>">
   <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <meta name="theme-color" content="#111a28">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=22">
+  <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=23">
   <?= tracking_head() ?>
 </head>
 <body>

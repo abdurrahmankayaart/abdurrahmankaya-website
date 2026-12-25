@@ -59,10 +59,9 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
   <script type="application/ld+json"><?= json_encode($ldJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
   <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <meta name="theme-color" content="#111a28">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=22">
+  <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=23">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -106,7 +105,7 @@ $tags      = array_filter(array_map('trim', explode(',', $post['tags'] ?? '')));
   <div class="container" style="max-width:860px;padding-bottom:4rem">
     <?php if ($post['cover_image']): ?>
     <div class="post-cover">
-      <img src="<?= e($post['cover_image']) ?>" alt="<?= e($post['title']) ?>">
+      <img src="<?= e(image_url($post['cover_image'], 1200)) ?>" alt="<?= e($post['title']) ?>">
     </div>
     <?php endif; ?>
 
