@@ -5,15 +5,15 @@ return [
         'name'    => 'Meta Reklam Yönetimi',
         'card'    => 'Facebook ve Instagram reklamlarınızı hedef kitleye özel stratejilerle yönetir, bütçenizi en verimli şekilde kullanırım.',
         'title'   => 'Meta Reklam Yönetimi: Facebook ve Instagram',
-        'desc'    => 'Facebook ve Instagram reklamlarınızın kurulumu, haftalık optimizasyonu ve aylık raporu. Hesap sizde kalır, ilk görüşme ücretsiz.',
-        'lead'    => 'Facebook ve Instagram reklamlarınızı kurar, her hafta optimize eder, sonucu her ay raporlarım. Siz işinizle ilgilenirsiniz.',
+        'desc'    => 'Facebook ve Instagram reklamlarınızın kurulumu, haftalık optimizasyonu ve ölçümü. Hesap sizde kalır, ilk görüşme ücretsiz.',
+        'lead'    => 'Facebook ve Instagram reklamlarınızı kurar, her hafta optimize ederim. Siz işinizle ilgilenirsiniz.',
         'fit'     => ['Reklam vermek istiyor ama yönetecek zamanınız yoksa', 'Gönderi öne çıkarmaktan düzenli kampanyaya geçmek istiyorsanız', 'Bütçenizin neye harcandığını net görmek istiyorsanız'],
         'include' => [
             'Hesap ve ölçüm kontrolü' => 'Business Manager, Pixel ve dönüşüm ayarlarını incelerim. Ölçüm doğru değilse önce onu düzeltiriz.',
             'Kampanya kurulumu'       => 'Hedefinize göre kampanya yapısını, hedef kitleleri ve bütçe dağılımını belirlerim.',
             'Reklam materyalleri'     => 'Reklam metinlerini hazırlar, hangi görsel ve videolara ihtiyaç olduğunu netleştiririm.',
             'Haftalık optimizasyon'   => 'Sonuç vermeyen reklamları durdurur, bütçeyi iyi çalışanlara kaydırırım.',
-            'Aylık rapor'             => 'Harcama, sonuç ve sonuç başına maliyeti sade bir raporla paylaşırım.',
+            'Açık sonuçlar'           => 'Reklam hesabı sizde kalır. Harcamayı, sonucu ve sonuç başına maliyeti istediğiniz an görürsünüz.',
         ],
     ],
     'reklam-optimizasyonu' => [
@@ -43,7 +43,7 @@ return [
             'Katalog kurulumu'         => 'Ürün kataloğunuzu bağlar, hatalı ürünleri ayıklar ve ürün setlerini oluştururum.',
             'Advantage+ kampanyaları'  => 'Yeni müşteri kazanımı için Advantage+ satış kampanyalarını kurar ve yönetirim.',
             'Dinamik yeniden pazarlama' => 'Ürüne bakan veya sepette bırakan kişilere aynı ürünleri tekrar gösteririm.',
-            'Satış raporu'             => 'ROAS, satın alma başına maliyet ve ürün bazında sonuçları her ay paylaşırım.',
+            'Satış takibi'             => 'ROAS, satın alma başına maliyet ve ürün bazında sonuçlara göre bütçeyi yönlendiririm.',
         ],
     ],
     'strateji-danismanlik' => [

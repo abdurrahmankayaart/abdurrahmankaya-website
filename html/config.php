@@ -80,7 +80,7 @@ function tracking_head(): string {
          . '  <script defer src="/js/tracking.js?v=2"></script>' . "\n";
 }
 
-const HERO_PROMISE_DEFAULT = 'E-ticaret ve hizmet işletmeleri için: reklam bütçenizin nereye gittiğini ve ne kazandırdığını her ay net görün.';
+const HERO_PROMISE_DEFAULT = 'Instagram ve Facebook reklamlarınızı kurar ve yönetirim. Hangi reklamın müşteri getirdiğini siz de açıkça görürsünüz.';
 const LEAD_SECTORS = [
     'e-ticaret' => 'E-ticaret', 'guzellik' => 'Güzellik & estetik', 'egitim' => 'Eğitim', 'gayrimenkul' => 'Gayrimenkul',
     'restoran' => 'Restoran & kafe', 'hizmet' => 'Hizmet sektörü', 'diger' => 'Diğer',

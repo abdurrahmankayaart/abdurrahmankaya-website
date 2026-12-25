@@ -104,11 +104,11 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $id ? 'Yazı Düzenle' : 'Yeni Yazı' ?> — Admin</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
-  <meta name="theme-color" content="#111a28">
+  <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1320">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=23">
+  <link rel="stylesheet" href="/css/style.css?v=29">
   <link rel="stylesheet" href="https://cdn.quilljs.com/1.3.7/quill.snow.css">
 </head>
 <body class="admin-body">

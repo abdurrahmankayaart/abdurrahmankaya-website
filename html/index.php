@@ -63,11 +63,11 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
   ];
   ?>
   <script type="application/ld+json"><?= json_encode($ldBusiness, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
-  <meta name="theme-color" content="#111a28">
+  <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1320">
   <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=23">
+  <link rel="stylesheet" href="/css/style.css?v=29">
   <?= tracking_head() ?>
 </head>
 <body>
@@ -102,7 +102,8 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
 <section id="anasayfa" class="hero">
   <div class="container hero-grid">
     <div class="hero-content">
-      <h1><?= e($cfg['hero_title'] ?? 'Facebook & Meta Reklam Uzmanı') ?></h1>
+      <p class="hero-role"><?= e($cfg['hero_title'] ?? 'Facebook & Meta Reklam Uzmanı') ?></p>
+      <h1>Reklama ne harcadığınızı biliyorsunuz.<br>Ne kazandırdığını da görün.</h1>
       <p class="hero-promise"><?= e(($cfg['hero_promise'] ?? '') ?: HERO_PROMISE_DEFAULT) ?></p>
       <div class="hero-actions">
         <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz ön görüşme al</a>
@@ -122,7 +123,7 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
 
 <!-- ── Referanslar (admin > Referanslar) ── -->
 <?php if ($logos || $cases || $testimonials): ?>
-<section id="referanslar" class="section section-alt">
+<section id="referanslar" class="section on-cream">
   <div class="container">
     <h2>Birlikte çalıştığım markalar</h2>
     <?php if ($logos): ?>
@@ -171,8 +172,54 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
 </section>
 <?php endif; ?>
 
+<!-- ── Tanıdık durumlar ── -->
+<section class="section on-cream">
+  <div class="container">
+    <h2>Hangisi size tanıdık?</h2>
+    <div class="cards">
+      <article>
+        <h3>“Para gidiyor, karşılığını göremiyorum.”</h3>
+        <p>Önce ölçümü düzeltirim. Hangi reklamın müşteri getirdiğini gördüğünüzde bütçe kararı da kolaylaşır.</p>
+      </article>
+      <article>
+        <h3>“Beğeni çok, satın alan yok.”</h3>
+        <p>Beğenen kişiyle satın alan kişi çoğu zaman aynı değil. Reklamı beğeniye değil, satışa ve gelen taleplere göre kurarım.</p>
+      </article>
+      <article>
+        <h3>“Denedim, bende işe yaramadı.”</h3>
+        <p>O denemeden kalan veri işe yarar. Neyin tutmadığını oradan görür, aynı parayı ikinci kez aynı yere harcamayız.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── Örnek sonuç ekranı ── -->
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>Reklam hesabınızı açtığınızı düşünün.</h2>
+      <p>Ne harcadığınız, kaç kişinin size ulaştığı ve hangi reklamın çalıştığı önünüzde. Ne anlama geldiğini kimseye sormanız gerekmiyor.</p>
+      <p>Bütçeyi nereye ayıracağınıza tahminle değil, bu sayılara bakarak karar veriyorsunuz.</p>
+      <a href="#iletisim" class="btn btn-primary btn-lg">Ücretsiz ön görüşme al</a>
+    </div>
+    <figure class="report">
+      <figcaption><strong>Reklam sonuçları</strong><span>Örnek veriler</span></figcaption>
+      <dl class="report-sum">
+        <div><dt>Harcama</dt><dd>20.000 ₺</dd></div>
+        <div><dt>Gelen talep</dt><dd>80</dd></div>
+        <div><dt>Talep başına</dt><dd>250 ₺</dd></div>
+      </dl>
+      <ul class="report-ads">
+        <li><span>Müşteri videosu</span><b>45 talep</b><i style="width:100%"></i></li>
+        <li><span>Ürün görseli</span><b>27 talep</b><i style="width:60%"></i></li>
+        <li class="off"><span>Genel tanıtım, durduruldu</span><b>8 talep</b><i style="width:18%"></i></li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
 <!-- ── Hakkımda ── -->
-<section id="hakkimda" class="section">
+<section id="hakkimda" class="section on-cream">
   <div class="container about-text">
     <h2>Hakkımda</h2>
     <p><?= nl2br(e($cfg['about_text'] ?? '')) ?></p>
@@ -203,8 +250,8 @@ $wa           = whatsapp_url($cfg, 'Meta reklamları hakkında bilgi almak istiy
 <section id="iletisim" class="section section-alt">
   <div class="container">
     <div class="section-header">
-      <h2>İletişim</h2>
-      <p>Kısaca anlatın, ücretsiz bir ön görüşme için size döneyim.</p>
+      <h2>Üç ay sonra neyin değişmesini istersiniz?</h2>
+      <p>Bir iki cümleyle yazın. Ücretsiz ön görüşmede bunun reklamla mümkün olup olmadığını açıkça söylerim.</p>
     </div>
     <div class="contact-grid">
       <div class="contact-info">

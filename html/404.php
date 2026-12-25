@@ -10,11 +10,11 @@ $site_name = get_setting('site_name', 'Abdurrahman Kaya');
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sayfa Bulunamadı — <?= e($site_name) ?></title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
-  <meta name="theme-color" content="#111a28">
+  <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1320">
   <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=23">
+  <link rel="stylesheet" href="/css/style.css?v=29">
   <?= tracking_head() ?>
 </head>
 <body>

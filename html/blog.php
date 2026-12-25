@@ -53,11 +53,11 @@ $site_name = $cfg['site_name'] ?? 'Abdurrahman Kaya';
   <meta name="twitter:title"       content="Blog — Facebook & Meta Reklam Danışmanlığı | <?= e($site_name) ?>">
   <meta name="twitter:description" content="Facebook reklamcılığı, Meta Ads optimizasyonu ve dijital pazarlama hakkında pratik rehberler.">
   <?php if ($cfg['hero_photo'] ?? ''): ?><meta name="twitter:image" content="<?= SITE_URL . e($cfg['hero_photo']) ?>"><?php endif; ?>
-  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
-  <meta name="theme-color" content="#111a28">
+  <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1320">
   <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=23">
+  <link rel="stylesheet" href="/css/style.css?v=29">
   <?= tracking_head() ?>
 </head>
 <body>
