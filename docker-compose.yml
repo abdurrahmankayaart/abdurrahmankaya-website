@@ -13,7 +13,7 @@ services:
       DB_NAME: ${DB_NAME:-aksite}
       DB_USER: ${DB_USER:-akuser}
       DB_PASS: ${DB_PASS:-guclu-sifre-degistir}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
       SITE_URL: ${SITE_URL:-https://abdurrahmankaya.com}
     volumes:
       # Kalıcı görseller — Coolify'da Volume olarak tanımla

@@ -1,6 +1,6 @@
 <?php
-session_start();
 require_once __DIR__ . '/../config.php';
+session_start();
 
 if (is_admin()) {
     redirect('/admin/');
@@ -8,10 +8,15 @@ if (is_admin()) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    $hash     = admin_password_hash();
     $password = $_POST['password'] ?? '';
-    if ($password === ADMIN_PASSWORD) {
-        $_SESSION['admin'] = true;
-        $_SESSION['admin_time'] = time();
+    if (!$hash) {
+        $error = 'Giriş kapalı: sunucuda güçlü bir admin şifresi tanımlı değil.';
+    } elseif (!rate_limit('login', 5, 600)) {
+        $error = 'Çok fazla deneme. 10 dakika bekleyin.';
+    } elseif (is_string($password) && password_verify($password, $hash)) {
+        start_admin_session();
         redirect('/admin/');
     } else {
         $error = 'Hatalı şifre. Tekrar deneyin.';
@@ -25,9 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Girişi</title>
   <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1320">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=29">
 </head>
 <body class="admin-body">
 <div class="admin-login">
@@ -39,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="alert alert-danger"><?= e($error) ?></div>
     <?php endif; ?>
     <form method="POST">
+      <?= csrf_field() ?>
       <div class="form-group">
         <label for="password">Şifre</label>
         <input type="password" id="password" name="password" class="form-control <?= $error ? 'error' : '' ?>" placeholder="••••••••" autofocus required>
